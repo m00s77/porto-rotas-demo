@@ -253,6 +253,14 @@ class SPt extends S {
   @override
   String transfersShort(int n) => '$n transb.';
   @override
+  String fareZones(String codes) => 'Zonas: $codes';
+  @override
+  String get fareDayPass => 'Passe 24 h';
+  @override
+  String fareMonthly(int n) => 'Passe mensal: $n zonas';
+  @override
+  String get fareTitle => 'Título necessário';
+  @override
   String get walkNavToStop => 'Navegar a pé até à paragem';
   @override
   String get walkNavToDest => 'Navegar a pé até ao destino';

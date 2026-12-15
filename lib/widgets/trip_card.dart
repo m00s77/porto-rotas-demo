@@ -132,6 +132,10 @@ class TripCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
+                  if (trip.fareInfo != null) ...[
+                    FareChip(title: trip.fareInfo!.title),
+                    const SizedBox(width: 8),
+                  ],
                   Text(
                     trip.changes == 0
                         ? S.of(context).direct
@@ -147,6 +151,31 @@ class TripCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Etiqueta pequena com o título de transporte (ex.: "Z2").
+class FareChip extends StatelessWidget {
+  final String title;
+  final bool filled;
+  const FareChip({super.key, required this.title, this.filled = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: EdgeInsets.symmetric(
+          horizontal: filled ? 10 : 8, vertical: filled ? 5 : 3),
+      decoration: BoxDecoration(
+          color: filled ? scheme.primary : scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(filled ? 8 : 6)),
+      child: Text(title,
+          style: TextStyle(
+              fontSize: filled ? 15 : 13,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.3,
+              color: filled ? scheme.onPrimary : scheme.onPrimaryContainer)),
     );
   }
 }

@@ -214,9 +214,25 @@ class DemoTripRepository implements TripRepository {
       arrivalTimeToShow: _hm(t),
       totalTripDuration: _duration(t.difference(start)),
       changes: changes < 0 ? 0 : changes,
+      fare: changes < 0 ? null : _demoFare(query),
       realTime: subs.any((s) => s.realTime),
       queryDateTime: query.dateTime,
     );
+  }
+
+  /// Tarifa fictícia pela distância em linha reta (Z2 / Z3 / Z4).
+  static Map<String, dynamic> _demoFare(TripQuery q) {
+    final km = const Distance().as(LengthUnit.Meter, q.origin, q.destination) / 1000;
+    final z = km < 4 ? 2 : (km < 9 ? 3 : 4);
+    const price = {2: 1.40, 3: 1.85, 4: 2.35};
+    const day = {2: 5.35, 3: 7.15, 4: 9.10};
+    return {
+      'title': 'Z$z',
+      'zoneCodes': [for (var i = 1; i <= z; i++) 'DEMO$i'],
+      'price': price[z],
+      'dayPass': day[z],
+      'monthlyPass': {'code': '${z + 1}z', 'price': 30},
+    };
   }
 
   /// Nome do local mais próximo de [p] (só paragens, ou todos com [all]).

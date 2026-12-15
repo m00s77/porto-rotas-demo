@@ -31,7 +31,7 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 - Os dados vêm de uma fonte fictícia (`DemoTripRepository`) gerada na própria app, sem rede nem chaves.
 - O resto da app (interface, lógica, lembretes, idiomas) é o mesmo da versão real.
 
-> Os nomes e as coordenadas dos locais são pontos públicos da cidade. As linhas ("D42", "MA"), os horários, os atrasos e os operadores ("Demo Bus", "Demo Metro", "Demo Rail") são inventados e não correspondem a nenhum serviço real.
+> Os nomes e as coordenadas dos locais são pontos públicos da cidade. As linhas ("D42", "MA"), os horários, os atrasos, as zonas e preços e os operadores ("Demo Bus", "Demo Metro", "Demo Rail") são inventados e não correspondem a nenhum serviço real.
 
 ## Capturas de ecrã
 
@@ -43,13 +43,17 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/05_search.png" width="200"> | <img src="docs/screenshots/06_datetime.png" width="200"> | <img src="docs/screenshots/07_dark.png" width="200"> | <img src="docs/screenshots/08_reminder.png" width="200"> |
 
+| Título necessário |
+|:---:|
+| <img src="docs/screenshots/09_fare.png" width="200"> |
+
 ## Funcionalidades
 
 **Planeamento**
 - Pesquisa de origem e destino com sugestões. A pesquisa ignora acentos e maiúsculas.
 - Origem automática na posição atual. Também se pode escolher um ponto tocando no mapa, e trocar origem e destino com um toque.
 - Partir agora, partir a uma hora ou chegar até uma hora, em qualquer dia.
-- Até 5 rotas alternativas, com duração, número de transbordos e linhas usadas.
+- Até 5 rotas alternativas, com duração, número de transbordos, linhas usadas e a zona do título (ex.: "Z2").
 - Contagem decrescente até à partida ("Faltam 7 min para…").
 
 **Detalhe da rota**
@@ -57,6 +61,7 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 - Tempo real (simulado na demo): atraso ou adiantamento e a hora prevista no horário.
 - Percurso desenhado no mapa com a cor de cada linha. Tocar numa paragem destaca-a no mapa.
 - Abrir o trajeto no Google Maps.
+- Título de transporte necessário: zona, preço da viagem, passe de 24 h, zonas atravessadas e passe mensal equivalente (valores ilustrativos na demo).
 
 **Lembrete de partida**
 - Notificação contínua com contagem decrescente, que continua com a app fechada (serviço em primeiro plano).
@@ -143,7 +148,7 @@ Os passos completos, incluindo a instalação em Samsung e Pixel e os cenários 
 - **Acessibilidade:** rever etiquetas para leitores de ecrã, contraste e tamanhos de letra grandes.
 - **Internacionalização:** migrar os textos para ficheiros ARB (`flutter gen-l10n`), para facilitar tradutores externos.
 - **Monitorização:** relatórios de erros (Crashlytics ou Sentry) com respeito pela privacidade.
-- **Mais funcionalidades:** preços e títulos de transporte, avisos de perturbações, widgets no ecrã inicial, modo offline com as últimas rotas e acessibilidade das paragens.
+- **Mais funcionalidades:** avisos de perturbações, widgets no ecrã inicial, modo offline com as últimas rotas e acessibilidade das paragens.
 - **Distribuição:** publicar na Play Store, com assinatura própria e *app bundle*.
 
 ## Licença e créditos

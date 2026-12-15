@@ -247,6 +247,14 @@ class SEn extends S {
   @override
   String transfersShort(int n) => '$n transf.';
   @override
+  String fareZones(String codes) => 'Zones: $codes';
+  @override
+  String get fareDayPass => '24 h pass';
+  @override
+  String fareMonthly(int n) => 'Monthly pass: $n zones';
+  @override
+  String get fareTitle => 'Ticket needed';
+  @override
   String get walkNavToStop => 'Walking directions to the stop';
   @override
   String get walkNavToDest => 'Walking directions to the destination';

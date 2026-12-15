@@ -157,6 +157,10 @@ abstract class S {
   String get demoBadge;
   String get direct;
   String transfersShort(int n);
+  String fareZones(String codes);
+  String get fareDayPass;
+  String fareMonthly(int n);
+  String get fareTitle;
   String get walkNavToStop;
   String get walkNavToDest;
   String get realtime;

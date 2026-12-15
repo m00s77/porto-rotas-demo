@@ -248,6 +248,14 @@ class SEs extends S {
   @override
   String transfersShort(int n) => '$n transb.';
   @override
+  String fareZones(String codes) => 'Zonas: $codes';
+  @override
+  String get fareDayPass => 'Pase 24 h';
+  @override
+  String fareMonthly(int n) => 'Abono mensual: $n zonas';
+  @override
+  String get fareTitle => 'Título necesario';
+  @override
   String get walkNavToStop => 'Ir a pie hasta la parada';
   @override
   String get walkNavToDest => 'Ir a pie hasta el destino';

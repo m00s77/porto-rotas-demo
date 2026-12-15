@@ -247,6 +247,14 @@ class SFr extends S {
   @override
   String transfersShort(int n) => '$n corresp.';
   @override
+  String fareZones(String codes) => 'Zones : $codes';
+  @override
+  String get fareDayPass => 'Pass 24 h';
+  @override
+  String fareMonthly(int n) => 'Abonnement mensuel : $n zones';
+  @override
+  String get fareTitle => 'Titre nécessaire';
+  @override
   String get walkNavToStop => 'Itinéraire à pied jusqu\'à l\'arrêt';
   @override
   String get walkNavToDest => 'Itinéraire à pied jusqu\'à la destination';

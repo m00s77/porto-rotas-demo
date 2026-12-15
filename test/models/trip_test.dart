@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:porto_rotas_demo/models/trip.dart';
 import '../support.dart';
 
 void main() {
@@ -34,5 +35,23 @@ void main() {
   test('cor da linha vem de "rgb(r,g,b)"', () {
     final bus = trips[2].subTrips[1];
     expect(bus.lineColor.toARGB32(), 0xFFFF7900);
+  });
+
+  test('lê o título de transporte do campo fare', () {
+    final f = Fare.tryParse({
+      'title': 'Z2',
+      'zoneCodes': ['DEMO1', 'DEMO2'],
+      'price': 1.4,
+      'dayPass': 5.35,
+      'monthlyPass': {'code': '3z', 'price': 30},
+    })!;
+    expect(f.title, 'Z2');
+    expect(f.zoneCodes, ['DEMO1', 'DEMO2']);
+    expect(f.price, 1.4);
+    expect(f.dayPass, 5.35);
+    expect(f.monthlyZones, 3);
+    expect(f.monthlyPrice, 30);
+    expect(Fare.tryParse(null), isNull);
+    expect(Fare.tryParse({'price': 1.4}), isNull);
   });
 }

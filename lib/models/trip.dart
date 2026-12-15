@@ -43,6 +43,9 @@ class Trip {
     );
   }
 
+  /// Título de transporte da rota (null se não vier).
+  Fare? get fareInfo => Fare.tryParse(fare);
+
   static bool _parseBool(dynamic v) {
     if (v == null) return false;
     if (v is bool) return v;
@@ -245,4 +248,53 @@ class Passing {
         departureTimeToShow: json['departureTimeToShow']?.toString(),
         arrivalTimeToShow: json['arrivalTimeToShow']?.toString(),
       );
+}
+
+
+/// Título de transporte necessário (ex.: Z2), vindo do campo `fare`.
+class Fare {
+  final String title;
+  final List<String> zoneCodes;
+  final double? price;
+  final double? dayPass;
+  final int? monthlyZones;
+  final double? monthlyPrice;
+
+  const Fare(
+      {required this.title,
+      this.zoneCodes = const [],
+      this.price,
+      this.dayPass,
+      this.monthlyZones,
+      this.monthlyPrice});
+
+  static double? _num(dynamic v) =>
+      v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
+
+  static Fare? tryParse(Map<String, dynamic>? m) {
+    if (m == null) return null;
+    final title = (m['title'] ?? '').toString().trim();
+    if (title.isEmpty) return null;
+    final mp = m['monthlyPass'];
+    int? mz;
+    double? mprice;
+    if (mp is Map) {
+      mz = int.tryParse(RegExp(r'\d+')
+              .firstMatch('${mp['code'] ?? mp['label'] ?? ''}')
+              ?.group(0) ??
+          '');
+      mprice = _num(mp['price']);
+    }
+    return Fare(
+      title: title,
+      zoneCodes: (m['zoneCodes'] as List? ?? const [])
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList(),
+      price: _num(m['price']),
+      dayPass: _num(m['dayPass']),
+      monthlyZones: mz,
+      monthlyPrice: mprice,
+    );
+  }
 }

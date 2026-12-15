@@ -34,7 +34,7 @@ A demo não precisa de internet para as rotas, porque os dados são gerados na a
 ### Verificar o ficheiro (opcional)
 Na página da *release* está o SHA-256 do APK. No Windows (PowerShell), o valor calculado deve ser igual:
 ```powershell
-Get-FileHash .\porto-rotas-demo-1.0.0.apk -Algorithm SHA256
+Get-FileHash .\porto-rotas-demo-1.1.0.apk -Algorithm SHA256
 ```
 
 ---
@@ -85,6 +85,9 @@ No 1.º arranque, a app pede autorização para a localização.
 | 3 | Procurar um troço com tempo real | Mostra o atraso ou adiantamento e a hora prevista no horário |
 | 4 | Tocar numa paragem da linha temporal | A paragem fica destacada no mapa |
 | 5 | Botão **ajustar rota** (canto superior direito do mapa) | O mapa enquadra o percurso todo |
+| 6 | Na lista de rotas, ver o chip ao lado de "Direto" / "transb." | Rotas com transporte mostram a zona (ex.: **Z2**); rotas só a pé não mostram |
+| 7 | No detalhe, descer até ao fim da linha temporal | Aparece **Título necessário** com a zona, o preço, o passe 24 h, as zonas (DEMO1, DEMO2…) e o passe mensal |
+| 8 | Repetir com um destino mais longe (ex.: Trindade → Matosinhos Sul) | A zona sobe (Z3 ou Z4) e o preço também |
 
 ### 4.3 Data, hora e opções
 | # | Passos | Resultado esperado |

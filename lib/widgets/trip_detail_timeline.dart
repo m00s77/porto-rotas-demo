@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 import '../../models/trip.dart';
 import '../l10n/strings.dart';
+import 'trip_card.dart' show FareChip;
 
 const Color _highlightColor = Color(0xFFE11D48);
 
@@ -256,7 +257,70 @@ class TripDetailTimeline extends StatelessWidget {
           onTap: endPoint == null ? null : () => onStopTap(endPoint),
           child: const SizedBox.shrink(),
         ),
+        if (trip.fareInfo != null) _FareFooter(fare: trip.fareInfo!),
       ],
+    );
+  }
+}
+
+/// Título necessário, preço e alternativas (passe 24 h, passe mensal).
+class _FareFooter extends StatelessWidget {
+  final Fare fare;
+  const _FareFooter({required this.fare});
+
+  static String _eur(double v) => '€${v.toStringAsFixed(2)}';
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final muted = TextStyle(fontSize: 13, color: scheme.onSurfaceVariant);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, left: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Divider(color: scheme.outlineVariant, height: 16),
+          Text(s.fareTitle, style: muted),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              FareChip(title: fare.title, filled: true),
+              const Spacer(),
+              if (fare.price != null)
+                Text(_eur(fare.price!),
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.primary)),
+              if (fare.dayPass != null) ...[
+                const SizedBox(width: 10),
+                Text('${s.fareDayPass} ${_eur(fare.dayPass!)}', style: muted),
+              ],
+            ],
+          ),
+          if (fare.zoneCodes.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(s.fareZones(fare.zoneCodes.join(', ')), style: muted),
+          ],
+          if (fare.monthlyZones != null && fare.monthlyPrice != null) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                    child: Text(s.fareMonthly(fare.monthlyZones!),
+                        style: TextStyle(
+                            fontSize: 14, color: scheme.onSurface))),
+                Text(_eur(fare.monthlyPrice!),
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface)),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
