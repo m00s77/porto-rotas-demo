@@ -1,0 +1,139 @@
+# Manual de testes — Porto Rotas Demo
+
+Este manual explica como instalar e testar a versão de demonstração.
+
+A demo não precisa de internet para as rotas, porque os dados são gerados na app. Só o mapa precisa de rede, porque usa os tiles do OpenStreetMap.
+
+---
+
+## 1. Requisitos
+
+| Para | É preciso |
+|---|---|
+| Instalar o APK | Telemóvel **Android 7.0 ou superior** (64 ou 32 bits) |
+| Compilar o código | **Flutter 3.50+** (Dart 3), **Android SDK** (API 37) e **JDK 17**. Android Studio ou VS Code é opcional |
+
+---
+
+## 2. Instalar o APK (sem compilar)
+
+1. No telemóvel, abrir a página **[Releases](../../../releases/latest)** do repositório e descarregar `porto-rotas-demo-<versão>.apk`.
+2. Abrir o ficheiro descarregado: pela notificação, ou em *Ficheiros* → *Transferências*.
+3. Quando o Android pedir, autorizar a app usada para abrir o ficheiro (Chrome ou Ficheiros) a **instalar apps desconhecidas**.
+4. Se o **Play Protect** avisar que a app não é conhecida, tocar em *Mais detalhes* → **Instalar mesmo assim**. O aviso aparece porque a app não vem da Play Store.
+5. A app fica instalada como **Porto Rotas Demo**.
+
+### Samsung (One UI 6 ou mais recente)
+- O **Bloqueador automático** impede a instalação de APK. Desligá-lo em *Definições → Segurança e privacidade → Bloqueador automático*; pode voltar a ser ligado depois de instalar.
+- Para o lembrete funcionar com a app fechada, escolher *Definições → Apps → Porto Rotas Demo → Bateria → **Sem restrições***.
+
+### Xiaomi, Huawei e outros
+- Pode ser preciso ativar *Instalar apps desconhecidas* nas definições de segurança.
+- Também pode ser preciso desativar a otimização de bateria para a app.
+
+### Verificar o ficheiro (opcional)
+Na página da *release* está o SHA-256 do APK. No Windows (PowerShell), o valor calculado deve ser igual:
+```powershell
+Get-FileHash .\porto-rotas-demo-1.0.0.apk -Algorithm SHA256
+```
+
+---
+
+## 3. Compilar a partir do código
+
+```bash
+git clone <url-do-repositório>
+cd porto-rotas-demo
+flutter pub get
+flutter doctor          # confirmar que o Android SDK está pronto
+```
+
+| Objetivo | Comando |
+|---|---|
+| Correr no telemóvel ou emulador | `flutter run` |
+| Correr os testes | `flutter test` |
+| Análise estática | `flutter analyze` |
+| APK final (todos os telemóveis) | `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk` |
+| APK por arquitetura (mais pequenos) | `flutter build apk --release --split-per-abi` |
+
+- **Assinatura:** sem o ficheiro `android/key.properties`, a versão *release* é assinada com a chave de *debug* do computador. Serve para testar. Para publicar, criar uma chave própria e o `android/key.properties` (estão no `.gitignore`).
+- **Telemóvel por USB:** ativar as *Opções do programador* (tocar 7 vezes em *Número de compilação*) e depois a **Depuração USB**.
+
+---
+
+## 4. Cenários de teste
+
+No 1.º arranque, a app pede autorização para a localização.
+- Se for permitida, a origem passa a ser a posição atual.
+- Se for recusada, a app continua a funcionar: basta escolher a origem na pesquisa ou no mapa.
+
+### 4.1 Pesquisa e rotas
+| # | Passos | Resultado esperado |
+|---|---|---|
+| 1 | Na **origem**, escrever `trindade` | Aparece "Trindade" nas sugestões |
+| 2 | Escolher "Trindade". No **destino**, escrever `matosinhos` e escolher "Matosinhos Sul" | Após ~0,5 s aparecem várias rotas (a pé, autocarro, metro e combinações) |
+| 3 | Escrever `sao bento`, sem acento | Encontra "São Bento" |
+| 4 | Tocar no botão de **trocar** origem e destino | Os campos trocam e as rotas são recalculadas |
+| 5 | Tocar num ponto do mapa | O ponto passa a ser origem ou destino |
+| 6 | Repetir a mesma pesquisa | As rotas são as mesmas (os dados são estáveis para o mesmo pedido) |
+
+### 4.2 Detalhe da rota
+| # | Passos | Resultado esperado |
+|---|---|---|
+| 1 | Tocar numa rota com autocarro ou metro | Abre a linha temporal com os troços a pé, a linha, o destino, o operador "Demo …" e as paragens |
+| 2 | Ver o mapa | O percurso aparece com a cor da linha e marcadores nas paragens |
+| 3 | Procurar um troço com tempo real | Mostra o atraso ou adiantamento e a hora prevista no horário |
+| 4 | Tocar numa paragem da linha temporal | A paragem fica destacada no mapa |
+| 5 | Botão **ajustar rota** (canto superior direito do mapa) | O mapa enquadra o percurso todo |
+
+### 4.3 Data, hora e opções
+| # | Passos | Resultado esperado |
+|---|---|---|
+| 1 | Abrir **data e hora** e escolher *Chegar até* amanhã às 09:00 | As rotas chegam antes das 09:00 |
+| 2 | Em **Opções**, deixar só *Metro* | Só aparecem rotas de metro (com troços a pé) |
+| 3 | Em **Opções**, mudar o **Idioma** para English, Français e Español | Toda a interface muda logo; cada idioma tem a sua bandeira |
+| 4 | Em **Opções**, mudar o **Tema** para escuro | A interface e o mapa ficam em modo escuro |
+| 5 | Fechar e voltar a abrir a app | As opções, o idioma e o tema mantêm-se |
+
+### 4.4 Favoritos e partilha
+| # | Passos | Resultado esperado |
+|---|---|---|
+| 1 | Marcar "Casa da Música" como favorito (estrela) | Aparece na lista de favoritos |
+| 2 | Abrir os favoritos, arrastar para reordenar e remover um | A ordem e a remoção ficam guardadas |
+| 3 | Numa rota, tocar em **Partilhar** e escolher "hora de chegada" ou "trajeto completo" | Abre a partilha do Android com o texto e uma ligação para o mapa |
+
+### 4.5 Lembrete de partida
+| # | Passos | Resultado esperado |
+|---|---|---|
+| 1 | Numa rota que parte daqui a mais de 5 min, tocar no **sino** | Pede autorização de notificações (1.ª vez) e mostra uma notificação com a contagem decrescente |
+| 2 | Fechar a app | A notificação continua a contar |
+| 3 | Esperar até 5 min antes da partida | Toca o alarme. Se não tocar, ver *Definições → Apps → Porto Rotas Demo → Alarmes e lembretes* |
+| 4 | Tocar em **Desligar lembrete** na notificação (ou no sino) | O lembrete desliga-se |
+
+### 4.6 Testes automáticos
+```bash
+flutter test
+```
+Os testes cobrem:
+- a leitura de rotas, os atrasos e a hora prevista;
+- o filtro por transportes;
+- a hora de partida e a passagem da meia-noite;
+- o PlannerViewModel (pesquisa, respostas atrasadas, preferências);
+- o lembrete (reagendar com atraso, desligar depois da partida);
+- os idiomas e o idioma do sistema;
+- os dados de demonstração;
+- o desenho das bandeiras.
+
+Resultado esperado: **All tests passed!**
+
+---
+
+## 5. Problemas comuns
+
+| Problema | Solução |
+|---|---|
+| "App não instalada" | Desinstalar uma versão antiga assinada com outra chave, ou confirmar que o APK é o certo para o telemóvel. O APK universal serve em todos |
+| Instalação bloqueada (Samsung) | Desligar o *Bloqueador automático* (ver 2) |
+| Mapa em branco | Sem internet: o mapa precisa de rede (as rotas não) |
+| O lembrete não toca | Bateria *Sem restrições*, notificações permitidas e *Alarmes e lembretes* ativo |
+| Não encontra um local | A demo só conhece cerca de 30 locais do Porto (ex.: Aliados, Boavista, Campanhã, Foz, Gaia, Maia, Aeroporto). Também se pode tocar no mapa |

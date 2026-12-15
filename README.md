@@ -1,0 +1,152 @@
+<p align="center">
+  <img src="assets/branding/logo_full.png" alt="Porto Rotas" width="220">
+</p>
+
+<h1 align="center">Porto Rotas — Demo</h1>
+
+<p align="center">
+  Planeador de rotas de transportes públicos para a Área Metropolitana do Porto, feito em Flutter.<br>
+  <b>Versão de demonstração: todos os horários, linhas e operadores são fictícios.</b>
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>⬇️ Descarregar o APK (Android)</b></a> ·
+  <a href="docs/MANUAL_TESTES.md">Manual de testes</a>
+</p>
+
+---
+
+## Objetivo
+
+O Porto Rotas responde a uma pergunta simples: **"como chego de A a B de transportes públicos, e quando tenho de sair?"**
+
+A app junta numa só experiência:
+- o planeamento de rotas (autocarro, metro, comboio e a pé);
+- a hora de partida em contagem decrescente;
+- um lembrete com alarme que avisa quando está na hora de sair.
+
+Também mostra o percurso no mapa e permite partilhar a hora de chegada.
+
+A versão real usa a API de um parceiro de dados de transportes, com autorização. Esse acesso não pode ser publicado, por isso **este repositório tem só a versão de demonstração**.
+- Os dados vêm de uma fonte fictícia (`DemoTripRepository`) gerada na própria app, sem rede nem chaves.
+- O resto da app (interface, lógica, lembretes, idiomas) é o mesmo da versão real.
+
+> Os nomes e as coordenadas dos locais são pontos públicos da cidade. As linhas ("D42", "MA"), os horários, os atrasos e os operadores ("Demo Bus", "Demo Metro", "Demo Rail") são inventados e não correspondem a nenhum serviço real.
+
+## Capturas de ecrã
+
+| Planeador | Rotas | Detalhe | Opções |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01_planner.png" width="200"> | <img src="docs/screenshots/02_routes.png" width="200"> | <img src="docs/screenshots/03_detail.png" width="200"> | <img src="docs/screenshots/04_options.png" width="200"> |
+
+| Pesquisa | Data e hora | Modo escuro | Lembrete |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/05_search.png" width="200"> | <img src="docs/screenshots/06_datetime.png" width="200"> | <img src="docs/screenshots/07_dark.png" width="200"> | <img src="docs/screenshots/08_reminder.png" width="200"> |
+
+## Funcionalidades
+
+**Planeamento**
+- Pesquisa de origem e destino com sugestões. A pesquisa ignora acentos e maiúsculas.
+- Origem automática na posição atual. Também se pode escolher um ponto tocando no mapa, e trocar origem e destino com um toque.
+- Partir agora, partir a uma hora ou chegar até uma hora, em qualquer dia.
+- Até 5 rotas alternativas, com duração, número de transbordos e linhas usadas.
+- Contagem decrescente até à partida ("Faltam 7 min para…").
+
+**Detalhe da rota**
+- Linha temporal com todos os troços: a pé (com a distância), linha, destino da linha, operador, paragens intermédias e códigos de paragem.
+- Tempo real (simulado na demo): atraso ou adiantamento e a hora prevista no horário.
+- Percurso desenhado no mapa com a cor de cada linha. Tocar numa paragem destaca-a no mapa.
+- Abrir o trajeto no Google Maps.
+
+**Lembrete de partida**
+- Notificação contínua com contagem decrescente, que continua com a app fechada (serviço em primeiro plano).
+- Alarme 5 minutos antes da partida.
+- O lembrete reagenda-se quando o transporte se atrasa (tempo real) e desliga-se depois da partida.
+
+**Personalização**
+- Transportes a usar (autocarro, metro, comboio, a pé), distância máxima a pé e prioridade (mais rápida, menos transbordos, menos caminhada).
+- Favoritos: adicionar, reordenar a arrastar e remover.
+- Tema claro, escuro ou do sistema.
+- **4 idiomas**: Português (PT), English, Français e Español. Por omissão segue o idioma do sistema; as bandeiras são desenhadas com `CustomPainter`.
+
+**Partilha**
+- Partilhar a hora de chegada prevista ("Vou a caminho de…") ou o trajeto completo, passo a passo, com uma ligação para o mapa.
+
+## Tecnologias
+
+| Área | Tecnologia |
+|---|---|
+| Linguagem e framework | **Dart 3**, **Flutter** (Material 3), Android |
+| Arquitetura | MVVM com **Provider** (`ChangeNotifier`), repositório por interface (`TripRepository`), `Result<T>` em vez de exceções entre camadas |
+| Mapa | **flutter_map** + **OpenStreetMap**, tiles guardados em disco (`flutter_cache_manager`) |
+| Localização | **geolocator**, **permission_handler** |
+| Notificações e alarmes | **flutter_local_notifications**, **timezone**, serviço em primeiro plano, alarmes exatos |
+| Armazenamento local | **shared_preferences** (opções, favoritos, tema, idioma) |
+| Internacionalização | Classe `S` própria com 4 idiomas e escolha do idioma na app |
+| Partilha e ligações | **share_plus**, **url_launcher** |
+| Qualidade | `flutter_lints`, testes unitários e de widgets (`flutter_test`) |
+
+**Na versão real (não incluída aqui):**
+- um proxy *serverless* guarda as credenciais da API fora da app;
+- o canal entre a app e o proxy é cifrado;
+- a app é compilada ofuscada;
+- as atualizações obrigatórias são distribuídas fora da Play Store, com verificação SHA-256 do APK.
+
+### Estrutura
+
+```
+lib/
+├── config/      tema e configuração
+├── core/        Result<T>, armazenamento local
+├── data/        TripRepository (interface) e DemoTripRepository (dados fictícios)
+├── domain/      regras: hora de partida, filtro por transportes
+├── l10n/        textos em PT/EN/FR/ES e escolha do idioma
+├── models/      Place, Trip, SubTrip, Passing, preferências
+├── screens/     arranque e planeador
+├── services/    localização, favoritos, lembretes, partilha, cache de mapas
+├── viewmodels/  PlannerViewModel, ReminderController, pesquisa
+└── widgets/     mapa, cartões de rota, linha temporal, opções, bandeiras
+test/            testes (modelos, regras, viewmodels, dados demo, widgets)
+```
+
+A app só conhece a interface `TripRepository`. Para ligar a uma fonte real basta outra implementação (por exemplo um cliente HTTP), sem mexer nos ecrãs.
+
+## Modelo de negócio
+
+- **Para o utilizador:** gratuita, sem anúncios, sem conta e sem recolha de dados pessoais. As opções e os favoritos ficam só no telemóvel.
+- **Custos baixos:** o *backend* da versão real é um proxy *serverless*, com custo próximo de zero até um volume elevado de utilizadores.
+- **Fontes de receita possíveis:**
+  - **B2B / licenciamento:** versão com a marca de operadores, municípios ou empresas (por exemplo, apoio à mobilidade dos colaboradores);
+  - **Patrocínio institucional:** entidades de mobilidade ou ambiente interessadas em promover o transporte público;
+  - **Funcionalidades premium opcionais:** lembretes recorrentes, widgets no ecrã inicial, rotas guardadas com alertas. As funções base continuam grátis.
+
+## Como experimentar
+
+- **Mais rápido:** descarregar o APK em [Releases](../../releases/latest) e instalar num telemóvel Android 7 ou superior.
+- **A partir do código:**
+  ```bash
+  flutter pub get
+  flutter run          # telemóvel ligado por USB ou emulador
+  flutter test         # testes
+  flutter build apk --release
+  ```
+
+Os passos completos, incluindo a instalação em Samsung e Pixel e os cenários de teste, estão no **[Manual de testes](docs/MANUAL_TESTES.md)**.
+
+## O que poderia ser melhorado
+
+- **Dados reais abertos:** ligar a feeds **GTFS / GTFS-Realtime** públicos e a um motor de rotas como o **OpenTripPlanner**, em vez da fonte fictícia.
+- **Percursos pelas ruas:** na demo o desenho do percurso é uma curva aproximada; com OSRM ou OpenTripPlanner seguiria as ruas.
+- **iOS:** a base é Flutter, mas faltam a configuração e os testes em iPhone (notificações, alarmes, localização).
+- **Mapa em produção:** os tiles públicos do OpenStreetMap têm limites de uso. Uma versão publicada deve usar um fornecedor de tiles próprio ou pago.
+- **Testes de integração e CI:** testes ponta a ponta (`integration_test`) e GitHub Actions a correr análise, testes e build em cada *commit*.
+- **Acessibilidade:** rever etiquetas para leitores de ecrã, contraste e tamanhos de letra grandes.
+- **Internacionalização:** migrar os textos para ficheiros ARB (`flutter gen-l10n`), para facilitar tradutores externos.
+- **Monitorização:** relatórios de erros (Crashlytics ou Sentry) com respeito pela privacidade.
+- **Mais funcionalidades:** preços e títulos de transporte, avisos de perturbações, widgets no ecrã inicial, modo offline com as últimas rotas e acessibilidade das paragens.
+- **Distribuição:** publicar na Play Store, com assinatura própria e *app bundle*.
+
+## Licença e créditos
+
+- Mapa: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Código para fins de portfólio. Os dados de demonstração são fictícios.
