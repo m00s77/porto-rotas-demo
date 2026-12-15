@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:latlong2/latlong.dart';
 import '../core/result.dart';
+import '../l10n/strings.dart';
 import '../models/place.dart';
 import '../models/trip.dart';
 import 'trip_repository.dart';
@@ -135,15 +136,28 @@ class DemoTripRepository implements TripRepository {
   Trip _build(_Plan plan, int index, LatLng from, LatLng to, TripQuery query,
       int offsetMin, math.Random rnd) {
     final legs = <_Leg>[];
+    // Nome do ponto de partida/chegada: o local conhecido mais próximo.
+    final fromName = _nearestName(from, 300, all: true) ?? S.current.origin;
+    final toName = _nearestName(to, 300, all: true) ?? S.current.destination;
     if (plan == _Plan.walk) {
-      legs.add(_Leg.walk(from, to, 'A', 'B'));
+      legs.add(_Leg.walk(from, to, fromName, toName));
     } else {
-      // Paragens de embarque/desembarque um pouco ao lado da origem/destino.
-      final board = _offset(from, to, 0.08 + rnd.nextDouble() * 0.05, rnd);
-      final alight = _offset(to, from, 0.06 + rnd.nextDouble() * 0.05, rnd);
-      final boardName = _stopName(board, 'Paragem ${index + 1}A');
-      final alightName = _stopName(alight, 'Paragem ${index + 1}B');
-      legs.add(_Leg.walk(from, board, null, boardName));
+      // Paragens de embarque/desembarque: a conhecida mais próxima no sentido
+      // da viagem, ou um ponto um pouco ao lado (com um nome genérico).
+      var (board, boardName) =
+          _stopNear(from, to, 0.08 + rnd.nextDouble() * 0.05, rnd);
+      var (alight, alightName) =
+          _stopNear(to, from, 0.06 + rnd.nextDouble() * 0.05, rnd);
+      final total = _distance(from, to);
+      if (_distance(board, alight) < total * 0.4 || boardName == alightName) {
+        board = _offset(from, to, 0.1, rnd);
+        boardName = _fakeName(board);
+        alight = _offset(to, from, 0.1, rnd);
+        alightName = _fakeName(alight, 3);
+      }
+      if (_distance(from, board) > 30) {
+        legs.add(_Leg.walk(from, board, fromName, boardName));
+      }
       switch (plan) {
         case _Plan.metroBus:
           final mid = _offset(
@@ -153,7 +167,7 @@ class DemoTripRepository implements TripRepository {
               0.0,
               rnd,
               jitter: 0.004);
-          final midName = _stopName(mid, 'Interface ${index + 1}');
+          final midName = _nearestName(mid, 500) ?? _fakeName(mid, 5);
           legs
             ..add(_Leg.ride('SUBWAY', board, mid, boardName, midName, rnd))
             ..add(_Leg.walk(mid, _nudge(mid, rnd), midName, midName))
@@ -167,7 +181,9 @@ class DemoTripRepository implements TripRepository {
           };
           legs.add(_Leg.ride(mode, board, alight, boardName, alightName, rnd));
       }
-      legs.add(_Leg.walk(alight, to, alightName, null));
+      if (_distance(alight, to) > 30) {
+        legs.add(_Leg.walk(alight, to, alightName, toName));
+      }
     }
 
     // Horários: encadear os troços a partir da partida (ou para trás, se
@@ -203,10 +219,11 @@ class DemoTripRepository implements TripRepository {
     );
   }
 
-  static String? _nearestName(LatLng p, double maxMeters) {
+  /// Nome do local mais próximo de [p] (só paragens, ou todos com [all]).
+  static String? _nearestName(LatLng p, double maxMeters, {bool all = false}) {
     Place? best;
     var bestD = maxMeters;
-    for (final s in _stops) {
+    for (final s in all ? places : _stops) {
       final d = _distance(p, LatLng(s.lat, s.lon));
       if (d < bestD) {
         bestD = d;
@@ -216,16 +233,69 @@ class DemoTripRepository implements TripRepository {
     return best?.name;
   }
 
-  static String _stopName(LatLng p, String fallback) =>
-      _nearestName(p, 500) ?? fallback;
+  /// Paragem conhecida mais próxima de [p] (até 1,2 km) que fique no sentido
+  /// de [towards]; senão, um ponto a [fraction] do caminho, com nome genérico.
+  static (LatLng, String) _stopNear(
+      LatLng p, LatLng towards, double fraction, math.Random rnd) {
+    final total = _distance(p, towards);
+    Place? best;
+    var bestD = 1200.0;
+    for (final s in _stops) {
+      final sp = LatLng(s.lat, s.lon);
+      final d = _distance(p, sp);
+      final rest = _distance(sp, towards);
+      if (d < bestD && rest < total + 50 && rest > 300) {
+        best = s;
+        bestD = d;
+      }
+    }
+    if (best != null) return (LatLng(best.lat, best.lon), best.name);
+    final q = _offset(p, towards, fraction, rnd);
+    return (q, _fakeName(q));
+  }
+
+  /// Nomes genéricos (fictícios) para paragens sem local conhecido perto.
+  static const _streetNames = [
+    'Rua das Flores',
+    'Largo do Rosário',
+    'Avenida Central',
+    'Rua do Sol',
+    'Praça Nova',
+    'Rua da Escola',
+    'Largo da Igreja',
+    'Rua do Mercado',
+    'Alameda Verde',
+    'Rua da Estação',
+    'Rua do Jardim',
+    'Travessa do Moinho',
+    'Rua do Pinhal',
+    'Largo da Fonte',
+    'Rua dos Castanheiros',
+    'Bairro Novo',
+  ];
+
+  /// Nome genérico estável para o ponto [p] ([shift] escolhe outro).
+  static String _fakeName(LatLng p, [int shift = 0]) {
+    final h =
+        ((p.latitude * 1e3).round() * 31 + (p.longitude * 1e3).round()).abs();
+    return _streetNames[(h + shift) % _streetNames.length];
+  }
+
+  /// Código de paragem a partir do nome (ex.: "Rua das Flores" -> "RUAD1").
+  static String _code(String name) {
+    final letters = _fold(name).replaceAll(RegExp(r'[^a-z]'), '');
+    return '${letters.substring(0, math.min(4, letters.length)).toUpperCase()}1';
+  }
 
   /// Ponto a [fraction] do caminho de [a] para [b], com um desvio lateral.
   static LatLng _offset(LatLng a, LatLng b, double fraction, math.Random rnd,
       {double jitter = 0.0015}) {
     return LatLng(
-      a.latitude + (b.latitude - a.latitude) * fraction +
+      a.latitude +
+          (b.latitude - a.latitude) * fraction +
           (rnd.nextDouble() - 0.5) * jitter,
-      a.longitude + (b.longitude - a.longitude) * fraction +
+      a.longitude +
+          (b.longitude - a.longitude) * fraction +
           (rnd.nextDouble() - 0.5) * jitter,
     );
   }
@@ -285,25 +355,52 @@ class _Leg {
   final double meters;
   final int minutes;
 
-  _Leg._(this.walk, this.mode, this.from, this.to, this.fromName, this.toName,
-      this.line, this.color, this.provider, this.headsign, this.meters,
+  _Leg._(
+      this.walk,
+      this.mode,
+      this.from,
+      this.to,
+      this.fromName,
+      this.toName,
+      this.line,
+      this.color,
+      this.provider,
+      this.headsign,
+      this.meters,
       this.minutes);
 
   factory _Leg.walk(LatLng a, LatLng b, String? fromName, String? toName) {
     // Caminho real ~30% mais longo que a linha reta; 1,3 m/s.
     final m = DemoTripRepository._distance(a, b) * 1.3;
-    return _Leg._(true, 'WALK', a, b, fromName, toName, null, null, null,
-        null, m, math.max(1, (m / 1.3 / 60).round()));
+    return _Leg._(true, 'WALK', a, b, fromName, toName, null, null, null, null,
+        m, math.max(1, (m / 1.3 / 60).round()));
   }
 
-  static const _busColors = ['rgb(0,94,184)', 'rgb(214,40,57)',
-    'rgb(0,150,136)', 'rgb(245,124,0)', 'rgb(103,58,183)'];
-  static const _metroLines = [
-    ('A', 'rgb(0,145,210)'), ('B', 'rgb(226,30,40)'), ('C', 'rgb(132,189,0)'),
-    ('D', 'rgb(250,190,0)'), ('E', 'rgb(124,92,170)'), ('F', 'rgb(240,120,30)'),
+  static const _busColors = [
+    'rgb(0,94,184)',
+    'rgb(214,40,57)',
+    'rgb(0,150,136)',
+    'rgb(245,124,0)',
+    'rgb(103,58,183)'
   ];
-  static const _headsigns = ['Centro', 'Circular', 'Estação', 'Litoral',
-    'Hospital', 'Universidade', 'Aeroporto', 'Mercado'];
+  static const _metroLines = [
+    ('A', 'rgb(0,145,210)'),
+    ('B', 'rgb(226,30,40)'),
+    ('C', 'rgb(132,189,0)'),
+    ('D', 'rgb(250,190,0)'),
+    ('E', 'rgb(124,92,170)'),
+    ('F', 'rgb(240,120,30)'),
+  ];
+  static const _headsigns = [
+    'Centro',
+    'Circular',
+    'Estação',
+    'Litoral',
+    'Hospital',
+    'Universidade',
+    'Aeroporto',
+    'Mercado'
+  ];
 
   factory _Leg.ride(String mode, LatLng a, LatLng b, String fromName,
       String toName, math.Random rnd) {
@@ -311,13 +408,28 @@ class _Leg {
     final (factor, speedKmh, line, color, provider) = switch (mode) {
       'SUBWAY' => () {
           final l = _metroLines[rnd.nextInt(_metroLines.length)];
-          return (1.15, 32.0, 'M${l.$1}', l.$2, DemoTripRepository._metroProvider);
+          return (
+            1.15,
+            32.0,
+            'M${l.$1}',
+            l.$2,
+            DemoTripRepository._metroProvider
+          );
         }(),
-      'RAIL' => (1.1, 50.0, 'R${1 + rnd.nextInt(3)}', 'rgb(60,60,60)',
-          DemoTripRepository._trainProvider),
-      _ => (1.35, 17.0, 'D${10 + rnd.nextInt(80)}',
+      'RAIL' => (
+          1.1,
+          50.0,
+          'R${1 + rnd.nextInt(3)}',
+          'rgb(60,60,60)',
+          DemoTripRepository._trainProvider
+        ),
+      _ => (
+          1.35,
+          17.0,
+          'D${10 + rnd.nextInt(80)}',
           _busColors[rnd.nextInt(_busColors.length)],
-          DemoTripRepository._busProvider),
+          DemoTripRepository._busProvider
+        ),
     };
     final m = straight * factor;
     final minutes = math.max(2, (m / (speedKmh / 3.6) / 60).round());
@@ -353,19 +465,28 @@ class _Leg {
     // Paragens intermédias ao longo do percurso (~1 a cada 500 m).
     final n = math.max(2, math.min(14, (meters / 500).round() + 1));
     final passings = <Passing>[];
+    final used = <String>{fromName!, toName!};
     for (var i = 0; i <= n; i++) {
       final f = i / n;
       final p = points[((points.length - 1) * f).round()];
       final at = realDep.add(Duration(
           seconds: (realArr.difference(realDep).inSeconds * f).round()));
-      final name = i == 0
+      var name = i == 0
           ? fromName!
           : i == n
               ? toName!
-              : DemoTripRepository._nearestName(p, 250) ?? 'Paragem ${line!}-$i';
+              : DemoTripRepository._nearestName(p, 250) ??
+                  DemoTripRepository._fakeName(p);
+      if (i > 0 && i < n) {
+        // Sem nomes repetidos na mesma linha.
+        for (var k = 1; used.contains(name) && k < 16; k++) {
+          name = DemoTripRepository._fakeName(p, k);
+        }
+        used.add(name);
+      }
       passings.add(Passing(
         name: name,
-        stopCode: '${line!}${i + 1}',
+        stopCode: DemoTripRepository._code(name),
         isRT: rt,
         point: p,
         departureTimeToShow: DemoTripRepository._hm(at),
