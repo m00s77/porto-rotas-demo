@@ -32,6 +32,17 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build ios --release --no-codesign
+      - name: Criar o .ipa (sem assinatura)
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          VERSION=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml | tr -d '[:space:]')
+          zip -qry "porto-rotas-demo-$VERSION-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: '*.ipa'
+          if-no-files-found: error
 
   # Teste ponta a ponta num simulador de iPhone.
   simulator:

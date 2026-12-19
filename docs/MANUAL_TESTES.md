@@ -11,12 +11,15 @@ A demo não precisa de internet para as rotas, porque os dados são gerados na a
 | Para | É preciso |
 |---|---|
 | Instalar o APK | Telemóvel **Android 7.0 ou superior** (64 ou 32 bits) |
+| Instalar o `.ipa` | **iPhone com iOS 15 ou superior**, um computador (Windows ou Mac), um cabo USB e uma conta Apple |
 | Compilar o código | **Flutter 3.50+** (Dart 3), **Android SDK** (API 37) e **JDK 17**. Android Studio ou VS Code é opcional |
 | Compilar para iPhone | Um **Mac** com **Xcode** e Flutter 3.50+; iOS 15 ou superior |
 
 ---
 
-## 2. Instalar o APK (sem compilar)
+## 2. Instalar sem compilar
+
+### Android (APK)
 
 1. No telemóvel, abrir a página **[Releases](../../../releases/latest)** do repositório e descarregar `porto-rotas-demo-<versão>.apk`.
 2. Abrir o ficheiro descarregado: pela notificação, ou em *Ficheiros* → *Transferências*.
@@ -32,8 +35,24 @@ A demo não precisa de internet para as rotas, porque os dados são gerados na a
 - Pode ser preciso ativar *Instalar apps desconhecidas* nas definições de segurança.
 - Também pode ser preciso desativar a otimização de bateria para a app.
 
+### Instalar no iPhone (IPA sem assinatura)
+
+O iPhone só abre apps assinadas. O ficheiro `porto-rotas-demo-<versão>-unsigned.ipa` não está assinado, por isso tocar nele no iPhone não o instala. É preciso assiná-lo com uma conta Apple, num computador:
+
+1. Descarregar o `.ipa` da página **[Releases](../../../releases/latest)** para o computador.
+2. Instalar o [Sideloadly](https://sideloadly.io) (Windows ou Mac) ou o [AltStore](https://altstore.io). No Windows, também é preciso o iTunes descarregado do site da Apple, e não o da Microsoft Store.
+3. Ligar o iPhone por USB e aceitar **Confiar neste computador**.
+4. No Sideloadly, escolher o `.ipa` e o iPhone, indicar a conta Apple e iniciar.
+5. No iPhone, em *Definições → Geral → VPN e gestão de dispositivos*, confiar na conta usada.
+6. No iOS 16 ou superior, ativar *Definições → Privacidade e segurança → Modo de programador* e reiniciar.
+
+**A ter em conta:**
+- Com uma conta Apple gratuita, a app deixa de abrir ao fim de **7 dias** e tem de ser instalada de novo. O limite é de 3 apps deste tipo por iPhone.
+- O Sideloadly e o AltStore são programas de terceiros, sem ligação a este projeto, e pedem os dados da conta Apple. É preferível usar uma conta secundária.
+- A versão iOS só foi testada num simulador, e não num iPhone físico.
+
 ### Verificar o ficheiro (opcional)
-Na página da *release* está o SHA-256 do APK. No Windows (PowerShell), o valor calculado deve ser igual:
+Na página da *release* está o SHA-256 de cada ficheiro. No Windows (PowerShell), o valor calculado deve ser igual:
 ```powershell
 Get-FileHash .\porto-rotas-demo-<versão>.apk -Algorithm SHA256
 ```

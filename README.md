@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇️ Descarregar o APK (Android)</b></a> ·
+  <a href="../../releases/latest"><b>⬇️ Descarregar: Android (APK) · iOS (IPA sem assinatura)</b></a><br>
+  <a href="docs/MANUAL_TESTES.md#instalar-no-iphone-ipa-sem-assinatura">Como instalar no iPhone</a> ·
   <a href="docs/MANUAL_TESTES.md">Manual de testes</a>
 </p>
 
@@ -135,7 +136,9 @@ A app só conhece a interface `TripRepository`. Para ligar a uma fonte real bast
 | Alarme 5 min antes | Som de alarme, repetido até ser visto | Som de notificação, uma vez; respeita o modo silencioso e os modos de concentração |
 | Atrasos em tempo real | Seguidos com a app fechada | Seguidos só com a app aberta; o alarme já agendado toca na mesma |
 
-O iOS é compilado e testado num simulador em cada *commit* ([workflow](.github/workflows/ios.yml)). Ainda não foi testado num iPhone físico, e não há versão para instalar: isso exige uma conta Apple Developer.
+O iOS é compilado e testado num simulador em cada *commit* ([workflow](.github/workflows/ios.yml)). Ainda não foi testado num iPhone físico.
+
+O `.ipa` disponível em [Releases](../../releases/latest) não está assinado, por isso **não instala diretamente** no iPhone: cada pessoa tem de o assinar com a sua conta Apple ([como instalar](docs/MANUAL_TESTES.md#instalar-no-iphone-ipa-sem-assinatura)). A instalação direta exige uma conta Apple Developer paga (TestFlight ou App Store).
 
 ### Limites do mapa (OpenStreetMap)
 
@@ -162,7 +165,8 @@ Serve para uma demonstração com poucos utilizadores. Uma app publicada deve us
 
 ## Como experimentar
 
-- **Mais rápido:** descarregar o APK em [Releases](../../releases/latest) e instalar num telemóvel Android 7 ou superior.
+- **Android (mais rápido):** descarregar o APK em [Releases](../../releases/latest) e instalar num telemóvel Android 7 ou superior.
+- **iPhone:** descarregar o `.ipa` em [Releases](../../releases/latest) e assiná-lo num computador, com a própria conta Apple ([passos](docs/MANUAL_TESTES.md#instalar-no-iphone-ipa-sem-assinatura)). iOS 15 ou superior.
 - **A partir do código:**
   ```bash
   flutter pub get
