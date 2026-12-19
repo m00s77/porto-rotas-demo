@@ -1,6 +1,9 @@
 class Place {
   final String id;
   final String name;
+
+  /// Nome dado pelo utilizador a um favorito (só pontos no mapa).
+  final String? customName;
   final String? operator;
   final double lat;
   final double lon;
@@ -17,6 +20,7 @@ class Place {
   Place({
     required this.id,
     required this.name,
+    this.customName,
     this.operator,
     required this.lat,
     required this.lon,
@@ -27,13 +31,27 @@ class Place {
     this.hubOperatorLogos = const [],
   });
 
-  /// Identifica o local (nome + posição), para os favoritos.
+  /// Nome a mostrar: o dado pelo utilizador, ou o original.
+  String get displayName => customName ?? name;
+
+  /// Só os pontos no mapa (moradas, locais) se renomeiam; as paragens não.
+  bool get canRename => !isStop && !isHub;
+
+  /// Cópia com outro nome; vazio ou igual ao original repõe o original.
+  Place renamed(String newName) {
+    final n = newName.trim();
+    return Place.fromJson(
+        {...toJson(), 'customName': n.isEmpty || n == name ? null : n});
+  }
+
+  /// Identifica o local (nome original + posição), para os favoritos.
   String get key =>
       '${name.toLowerCase()}|${lat.toStringAsFixed(5)}|${lon.toStringAsFixed(5)}';
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
+        'customName': customName,
         'operator': operator,
         'lat': lat,
         'lon': lon,
@@ -75,6 +93,7 @@ class Place {
     return Place(
       id: (json['id'] ?? json['stopId'] ?? '$lat,$lon').toString(),
       name: (json['name'] ?? 'Desconhecido').toString(),
+      customName: json['customName']?.toString(),
       operator: json['operator']?.toString(),
       lat: lat ?? 0.0,
       lon: lon ?? 0.0,

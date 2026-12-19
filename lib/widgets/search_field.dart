@@ -25,6 +25,10 @@ class SearchField extends StatefulWidget {
   final bool Function(Place) isFavorite;
   final ValueChanged<Place> onToggleFavorite;
 
+  /// Guarda nos favoritos o ponto da caixa (tocado no mapa ou a posição atual);
+  /// null se não houver nenhum.
+  final VoidCallback? onSavePoint;
+
   const SearchField({
     super.key,
     required this.controller,
@@ -37,6 +41,7 @@ class SearchField extends StatefulWidget {
     required this.favorites,
     required this.isFavorite,
     required this.onToggleFavorite,
+    this.onSavePoint,
     this.onMyLocation,
     this.locating = false,
     this.searching = false,
@@ -65,7 +70,7 @@ class _SearchFieldState extends State<SearchField> {
   }
 
   void _toggleFavs() {
-    if (widget.favorites.isEmpty) {
+    if (widget.favorites.isEmpty && widget.onSavePoint == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(S.of(context).noFavoritesShort),
       ));
@@ -81,7 +86,8 @@ class _SearchFieldState extends State<SearchField> {
       valueListenable: widget.controller,
       builder: (context, value, _) {
         final hasText = value.text.isNotEmpty;
-        final showFavorites = _showFavs && widget.favorites.isNotEmpty;
+        final showFavorites = _showFavs &&
+            (widget.favorites.isNotEmpty || widget.onSavePoint != null);
         final starColor =
             _showFavs ? const Color(0xFFF59E0B) : scheme.onSurfaceVariant;
         final favButton = IconButton(
@@ -165,6 +171,13 @@ class _SearchFieldState extends State<SearchField> {
                 onSelect: _select,
                 isFavorite: widget.isFavorite,
                 onToggleFavorite: widget.onToggleFavorite,
+                onSavePoint: widget.onSavePoint == null
+                    ? null
+                    : () {
+                        _focus.unfocus();
+                        setState(() => _showFavs = false);
+                        widget.onSavePoint!();
+                      },
               )
             else if (widget.suggestions.isNotEmpty)
               _SuggestionList(
@@ -185,6 +198,7 @@ class _SuggestionList extends StatefulWidget {
   static const int visible = 3;
   static const double itemHeight = 60;
   static const double titleHeight = 30;
+  static const double saveHeight = 48;
 
   final String? title;
   final List<Place> suggestions;
@@ -192,7 +206,11 @@ class _SuggestionList extends StatefulWidget {
   final bool Function(Place) isFavorite;
   final ValueChanged<Place> onToggleFavorite;
 
+  /// Primeira linha "Guardar este ponto".
+  final VoidCallback? onSavePoint;
+
   const _SuggestionList({
+    this.onSavePoint,
     this.title,
     required this.suggestions,
     required this.onSelect,
@@ -222,11 +240,13 @@ class _SuggestionListState extends State<_SuggestionList> {
         ? items.length
         : _SuggestionList.visible;
     final titleH = widget.title == null ? 0.0 : _SuggestionList.titleHeight;
+    final saveH = widget.onSavePoint == null ? 0.0 : _SuggestionList.saveHeight;
     // TextFieldTapRegion: tocar na lista não conta como "tocar fora" da caixa.
     return TextFieldTapRegion(
       child: Container(
         margin: const EdgeInsets.only(top: 4),
-        height: _SuggestionList.itemHeight * shown + titleH,
+        height:
+            _SuggestionList.itemHeight * shown + titleH + saveH + 2, // contorno
         decoration: BoxDecoration(
           border: Border.all(color: scheme.outlineVariant),
           borderRadius: BorderRadius.circular(12),
@@ -255,6 +275,32 @@ class _SuggestionListState extends State<_SuggestionList> {
                                 fontWeight: FontWeight.w700,
                                 color: scheme.onSurfaceVariant)),
                       ],
+                    ),
+                  ),
+                ),
+              if (widget.onSavePoint != null)
+                SizedBox(
+                  height: saveH,
+                  child: InkWell(
+                    onTap: widget.onSavePoint,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Row(
+                        children: [
+                          Icon(Icons.add_location_alt_outlined,
+                              size: 22, color: scheme.primary),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(S.of(context).savePoint,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.primary)),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -307,7 +353,7 @@ class _PlaceTile extends StatelessWidget {
       dense: true,
       contentPadding: const EdgeInsets.only(left: 12, right: 4),
       leading: PlaceLogo(place: p),
-      title: Text(p.name,
+      title: Text(p.displayName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(

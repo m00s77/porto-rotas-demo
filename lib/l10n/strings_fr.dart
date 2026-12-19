@@ -22,6 +22,8 @@ class SFr extends S {
   @override
   String get remove => 'Supprimer';
   @override
+  String get rename => 'Renommer';
+  @override
   String get clear => 'Effacer';
   @override
   String get origin => 'Départ';
@@ -201,8 +203,6 @@ class SFr extends S {
   @override
   String get time => 'Heure';
   @override
-  String get dateTime => 'Date et heure';
-  @override
   String get today => 'Aujourd\'hui';
   @override
   String get tomorrow => 'Demain';
@@ -228,6 +228,8 @@ class SFr extends S {
   @override
   String get addFavorite => 'Ajouter aux favoris';
   @override
+  String get savePoint => 'Enregistrer ce point';
+  @override
   String get removeFavorite => 'Retirer des favoris';
   @override
   String get useMyLocation => 'Utiliser ma position';
@@ -241,11 +243,9 @@ class SFr extends S {
   @override
   String get fitRoute => 'Recentrer le trajet';
   @override
+  String get panelHeight => 'Hauteur du panneau';
+  @override
   String get demoBadge => 'Démo · données fictives';
-  @override
-  String get direct => 'Direct';
-  @override
-  String transfersShort(int n) => '$n corresp.';
   @override
   String fareZones(String codes) => 'Zones : $codes';
   @override

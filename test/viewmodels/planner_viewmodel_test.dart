@@ -5,6 +5,7 @@ import 'package:porto_rotas_demo/services/location_provider.dart';
 import 'package:porto_rotas_demo/services/preferences_store.dart';
 import 'package:porto_rotas_demo/viewmodels/planner_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import '../support.dart';
 
 void main() {
@@ -44,6 +45,35 @@ void main() {
     await vm.selectPlace(place('A', 41.112, -8.605), true);
     await vm.selectPlace(place('B', 41.0955, -8.577), false);
     expect(vm.trips, hasLength(4));
+  });
+
+  test('ponto tocado no mapa pode guardar-se; escolher um local limpa-o', () {
+    vm.onMapTap(const LatLng(41.15, -8.61));
+    final p = vm.originSearch.point!;
+    expect((p.lat, p.lon, p.canRename), (41.15, -8.61, true));
+    expect(p.name, vm.originSearch.text.text);
+
+    vm.swap();
+    expect(vm.originSearch.point, isNull);
+    expect(vm.destSearch.point, same(p));
+
+    vm.selectPlace(place('Gaia', 41.0955, -8.577), false);
+    expect(vm.destSearch.point, isNull);
+  });
+
+  test('"Chegar às" vai no pedido e "Agora" volta à partida', () async {
+    store.data[PreferencesStore.key] = '{"arriveBy":true}';
+    vm = make();
+    expect(vm.prefs.arriveBy, isFalse); // abre sempre em "Agora"
+    await vm.selectPlace(place('A', 41.112, -8.605), true);
+    await vm.selectPlace(place('B', 41.0955, -8.577), false);
+    final at = fixtureDate.add(const Duration(hours: 2));
+    vm.updateDateTime(at, arriveBy: true);
+    expect(repo.planCalls.last.prefs.arriveBy, isTrue);
+    expect(repo.planCalls.last.dateTime, at);
+    vm.resetToNow();
+    expect(repo.planCalls.last.prefs.arriveBy, isFalse);
+    expect(repo.planCalls.last.dateTime, fixtureDate);
   });
 
   test('erro do servidor aparece como mensagem', () async {
@@ -108,6 +138,10 @@ void main() {
     await vm.useMyLocation();
     expect(vm.origin, isNotNull);
     expect(vm.originSearch.text.text, PlannerViewModel.myLocationLabel);
+    // Pode guardar-se nos favoritos; o nome por omissão são as coordenadas.
+    expect(vm.originSearch.point!.lat, vm.origin!.latitude);
+    expect(
+        vm.originSearch.point!.name, isNot(PlannerViewModel.myLocationLabel));
   });
 
   test('sem permissão de localização mostra aviso', () async {

@@ -22,6 +22,8 @@ class SEn extends S {
   @override
   String get remove => 'Remove';
   @override
+  String get rename => 'Rename';
+  @override
   String get clear => 'Clear';
   @override
   String get origin => 'From';
@@ -43,7 +45,7 @@ class SEn extends S {
   @override
   String get options => 'Options';
   @override
-  String get schedule => 'Time';
+  String get schedule => 'When';
   @override
   String get departAt => 'Leave at';
   @override
@@ -201,8 +203,6 @@ class SEn extends S {
   @override
   String get time => 'Time';
   @override
-  String get dateTime => 'Date and time';
-  @override
   String get today => 'Today';
   @override
   String get tomorrow => 'Tomorrow';
@@ -228,6 +228,8 @@ class SEn extends S {
   @override
   String get addFavorite => 'Add to favourites';
   @override
+  String get savePoint => 'Save this point';
+  @override
   String get removeFavorite => 'Remove from favourites';
   @override
   String get useMyLocation => 'Use my location';
@@ -241,11 +243,9 @@ class SEn extends S {
   @override
   String get fitRoute => 'Fit route';
   @override
+  String get panelHeight => 'Panel height';
+  @override
   String get demoBadge => 'Demo · sample data';
-  @override
-  String get direct => 'Direct';
-  @override
-  String transfersShort(int n) => '$n transf.';
   @override
   String fareZones(String codes) => 'Zones: $codes';
   @override

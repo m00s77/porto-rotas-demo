@@ -2,24 +2,28 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../l10n/strings.dart';
 
-/// Resultado do seletor: `now == true` volta ao modo "Agora".
-typedef DateTimeChoice = ({bool now, DateTime? dateTime});
+enum ScheduleMode { now, departAt, arriveBy }
 
-/// Modal "Data e hora": um date picker (limitado aos próximos [days] dias)
+/// Resultado do seletor; em [ScheduleMode.now] a data e hora não contam.
+typedef DateTimeChoice = ({ScheduleMode mode, DateTime dateTime});
+
+/// Modal "Horário": agora, partir às ou chegar às, com um date picker (limitado aos próximos [days] dias)
 /// e um time picker (24h). Cores do tema, por isso funciona em claro/escuro.
 Future<DateTimeChoice?> showDateTimeSheet(BuildContext context,
-    {required DateTime initial, int days = 15}) {
+    {required DateTime initial, required ScheduleMode mode, int days = 15}) {
   return showModalBottomSheet<DateTimeChoice>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _DateTimeSheet(initial: initial, days: days),
+    builder: (_) => _DateTimeSheet(initial: initial, mode: mode, days: days),
   );
 }
 
 class _DateTimeSheet extends StatefulWidget {
   final DateTime initial;
+  final ScheduleMode mode;
   final int days;
-  const _DateTimeSheet({required this.initial, required this.days});
+  const _DateTimeSheet(
+      {required this.initial, required this.mode, required this.days});
 
   @override
   State<_DateTimeSheet> createState() => _DateTimeSheetState();
@@ -28,6 +32,7 @@ class _DateTimeSheet extends StatefulWidget {
 class _DateTimeSheetState extends State<_DateTimeSheet> {
   late final DateTime _first = DateUtils.dateOnly(DateTime.now());
   late final DateTime _last = _first.add(Duration(days: widget.days - 1));
+  late ScheduleMode _mode = widget.mode;
   late DateTime _date = _clampDate(DateUtils.dateOnly(widget.initial));
   late TimeOfDay _time = TimeOfDay.fromDateTime(widget.initial);
 
@@ -143,7 +148,7 @@ class _DateTimeSheetState extends State<_DateTimeSheet> {
     Navigator.pop<DateTimeChoice>(
       context,
       (
-        now: false,
+        mode: _mode,
         dateTime: DateTime(
             _date.year, _date.month, _date.day, _time.hour, _time.minute)
       ),
@@ -153,6 +158,7 @@ class _DateTimeSheetState extends State<_DateTimeSheet> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = S.of(context);
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -165,7 +171,7 @@ class _DateTimeSheetState extends State<_DateTimeSheet> {
                 Icon(Icons.schedule, color: scheme.primary),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(S.of(context).dateTime,
+                  child: Text(s.schedule,
                       style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -183,43 +189,63 @@ class _DateTimeSheetState extends State<_DateTimeSheet> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
             child: Column(
               children: [
-                _PickerRow(
-                    icon: Icons.calendar_today,
-                    label: S.of(context).date,
-                    value: _dateLabel,
-                    onTap: _pickDate),
-                _PickerRow(
-                    icon: Icons.access_time,
-                    label: S.of(context).time,
-                    value: _timeLabel,
-                    onTap: _pickTime),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: DropdownButtonFormField<ScheduleMode>(
+                    initialValue: _mode,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    ),
+                    dropdownColor: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface),
+                    items: [
+                      for (final (mode, label) in [
+                        (ScheduleMode.now, s.now),
+                        (ScheduleMode.departAt, s.departAt),
+                        (ScheduleMode.arriveBy, s.arriveBy),
+                      ])
+                        DropdownMenuItem(value: mode, child: Text(label)),
+                    ],
+                    onChanged: (m) => setState(() => _mode = m ?? _mode),
+                  ),
+                ),
+                // Em "Agora" não há data nem hora para escolher.
+                if (_mode != ScheduleMode.now) ...[
+                  _PickerRow(
+                      icon: Icons.calendar_today,
+                      label: s.date,
+                      value: _dateLabel,
+                      onTap: _pickDate),
+                  _PickerRow(
+                      icon: Icons.access_time,
+                      label: s.time,
+                      value: _timeLabel,
+                      onTap: _pickTime),
+                ],
               ],
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Row(
-              children: [
-                TextButton.icon(
-                  onPressed: () => Navigator.pop<DateTimeChoice>(
-                      context, (now: true, dateTime: null)),
-                  icon: const Icon(Icons.update),
-                  label: Text(S.of(context).now,
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: _apply,
+                icon: const Icon(Icons.check),
+                label: Text(s.apply),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(140, 48),
+                  textStyle: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600),
                 ),
-                const Spacer(),
-                FilledButton.icon(
-                  onPressed: _apply,
-                  icon: const Icon(Icons.check),
-                  label: Text(S.of(context).apply),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(140, 48),
-                    textStyle: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],

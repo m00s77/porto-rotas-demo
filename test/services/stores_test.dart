@@ -1,5 +1,6 @@
 import 'package:porto_rotas_demo/config/theme_controller.dart';
 import 'package:porto_rotas_demo/core/local_store.dart';
+import 'package:porto_rotas_demo/models/place.dart';
 import 'package:porto_rotas_demo/models/preferences.dart';
 import 'package:porto_rotas_demo/services/favorites_service.dart';
 import 'package:porto_rotas_demo/services/preferences_store.dart';
@@ -26,6 +27,26 @@ void main() {
 
     await again.toggle(a);
     expect(FavoritesService(store).items.map((p) => p.name), ['Trindade']);
+  });
+
+  test('favoritos: só os pontos no mapa mudam de nome', () async {
+    final store = MemoryStore();
+    final favs = FavoritesService(store);
+    final stop = place('Aliados', 41.148, -8.611);
+    final point = Place(
+        id: 'p', name: 'Rua X, Porto', lat: 41.15, lon: -8.6, type: 'address');
+    await favs.toggle(stop);
+    await favs.toggle(point);
+    await favs.rename(stop, 'Outro');
+    await favs.rename(point, ' Casa ');
+
+    final again = FavoritesService(store);
+    expect(again.items.map((p) => p.displayName), ['Casa', 'Aliados']);
+    // Na pesquisa, o mesmo local continua marcado como favorito.
+    expect(again.isFavorite(point), isTrue);
+
+    await again.rename(again.items.first, '  ');
+    expect(again.items.first.displayName, 'Rua X, Porto');
   });
 
   test('opções guardadas sobrevivem a nova sessão', () async {

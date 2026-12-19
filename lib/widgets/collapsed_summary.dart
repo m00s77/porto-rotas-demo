@@ -21,7 +21,6 @@ class CollapsedSummary extends StatelessWidget {
   final String to;
   final DateTime now;
   final DateTime queryDate;
-  final VoidCallback onExpand;
   final ValueChanged<Trip> onToggleReminder;
 
   const CollapsedSummary({
@@ -31,7 +30,6 @@ class CollapsedSummary extends StatelessWidget {
     required this.to,
     required this.now,
     required this.queryDate,
-    required this.onExpand,
     required this.onToggleReminder,
   });
 
@@ -47,84 +45,81 @@ class CollapsedSummary extends StatelessWidget {
             ? const Color(0xFF0F172A)
             : Colors.white);
 
-    return InkWell(
-      onTap: onExpand,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('$from → $to',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onSurfaceVariant)),
-            if (leg != null && dep != null) ...[
-              const SizedBox(height: 6),
-              // "Faltam 7 min para 🚌 907 · 18:30 · Sto. Ovídio"
-              Row(
-                children: [
-                  if (leg.realTime) ...[
-                    Icon(Icons.sensors, size: 18, color: Colors.green.shade600),
-                    const SizedBox(width: 4),
-                  ],
-                  Text(countdownText(dep.difference(now)),
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: scheme.primary)),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(6, 3, 10, 3),
-                    decoration: BoxDecoration(
-                        color: leg.lineColor,
-                        borderRadius: BorderRadius.circular(16)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(modeIcon(leg.mode), size: 18, color: onLine),
-                        const SizedBox(width: 3),
-                        Text(leg.lineCode ?? '',
-                            style: TextStyle(
-                                color: onLine,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${leg.departureTimeToShow}${(leg.fromName ?? '').isNotEmpty ? ' · ${leg.fromName}' : ''}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: scheme.onSurface),
-                    ),
-                  ),
-                  if (trip != null && dep.isAfter(now))
-                    ReminderBell(
-                        trip: trip, onPressed: () => onToggleReminder(trip)),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$from → $to',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant)),
+          if (leg != null && dep != null) ...[
+            const SizedBox(height: 6),
+            // "Faltam 7 min para 🚌 D42 · 18:30 · Trindade"
+            Row(
+              children: [
+                if (leg.realTime) ...[
+                  Icon(Icons.sensors, size: 18, color: Colors.green.shade600),
+                  const SizedBox(width: 4),
                 ],
-              ),
-            ] else if (trip != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                  [trip.departureTimeToShow, trip.totalTripDuration]
-                      .whereType<String>()
-                      .join(' · '),
-                  style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: scheme.primary)),
-            ],
+                Text(countdownText(dep.difference(now)),
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: scheme.primary)),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(6, 3, 10, 3),
+                  decoration: BoxDecoration(
+                      color: leg.lineColor,
+                      borderRadius: BorderRadius.circular(16)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(modeIcon(leg.mode), size: 18, color: onLine),
+                      const SizedBox(width: 3),
+                      Text(leg.lineCode ?? '',
+                          style: TextStyle(
+                              color: onLine,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${leg.departureTimeToShow}${(leg.fromName ?? '').isNotEmpty ? ' · ${leg.fromName}' : ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: scheme.onSurface),
+                  ),
+                ),
+                if (trip != null && dep.isAfter(now))
+                  ReminderBell(
+                      trip: trip, onPressed: () => onToggleReminder(trip)),
+              ],
+            ),
+          ] else if (trip != null) ...[
+            const SizedBox(height: 4),
+            Text(
+                [trip.departureTimeToShow, trip.totalTripDuration]
+                    .whereType<String>()
+                    .join(' · '),
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: scheme.primary)),
           ],
-        ),
+        ],
       ),
     );
   }

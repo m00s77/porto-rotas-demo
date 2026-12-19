@@ -144,6 +144,11 @@ class SubTrip {
         .whereType<LatLng>()
         .toList();
 
+    final passings = (json['passings'] as List? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .map(Passing.fromJson)
+        .toList();
+
     return SubTrip(
       isWalk: walk,
       mode: modeStr,
@@ -154,17 +159,15 @@ class SubTrip {
               ?.whereType<Map<String, dynamic>>()
               .firstOrNull?['destination']),
       provider: _nonEmpty(json['provider']),
-      fromName: json['fromName']?.toString(),
-      toName: json['toName']?.toString(),
+      // A API só traz os nomes nas paragens; vazios na origem e no destino.
+      fromName: _nonEmpty(json['fromName']) ?? _stopLabel(passings.firstOrNull),
+      toName: _nonEmpty(json['toName']) ?? _stopLabel(passings.lastOrNull),
       color: json['color']?.toString(),
       formattedLineBackColor: json['formattedLineBackColor']?.toString(),
       departureTimeToShow: json['departureTimeToShow']?.toString(),
       arrivalTimeToShow: json['arrivalTimeToShow']?.toString(),
       distance: json['distance'] as num?,
-      passings: (json['passings'] as List? ?? [])
-          .whereType<Map<String, dynamic>>()
-          .map(Passing.fromJson)
-          .toList(),
+      passings: passings,
       realTime: Trip._parseBool(json['realTime']) ||
           Trip._parseBool(json['isRealTime']),
       scheduledDepartureTimeToShow:
@@ -178,6 +181,9 @@ class SubTrip {
     final s = v?.toString().trim();
     return (s == null || s.isEmpty) ? null : s;
   }
+
+  static String? _stopLabel(Passing? p) =>
+      p == null || p.name.trim().isEmpty ? null : p.label;
 
   /// Atraso/adiantamento em minutos (tempo real); 0 se não houver.
   int get delayMinutes => ((departureDelay ?? 0) / 60).round();

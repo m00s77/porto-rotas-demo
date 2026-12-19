@@ -50,6 +50,15 @@ class FavoritesService extends ChangeNotifier {
     await _save();
   }
 
+  /// Muda o nome de um ponto no mapa (vazio repõe o original).
+  Future<void> rename(Place p, String name) async {
+    final i = _items.indexWhere((f) => f.key == p.key);
+    if (i < 0 || !_items[i].canRename) return;
+    _items[i] = _items[i].renamed(name);
+    notifyListeners();
+    await _save();
+  }
+
   /// [newIndex] é a posição final (já ajustada, como em onReorderItem).
   Future<void> reorder(int oldIndex, int newIndex) async {
     final p = _items.removeAt(oldIndex);

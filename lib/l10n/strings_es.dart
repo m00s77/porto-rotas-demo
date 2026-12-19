@@ -22,6 +22,8 @@ class SEs extends S {
   @override
   String get remove => 'Eliminar';
   @override
+  String get rename => 'Cambiar el nombre';
+  @override
   String get clear => 'Borrar';
   @override
   String get origin => 'Origen';
@@ -202,8 +204,6 @@ class SEs extends S {
   @override
   String get time => 'Hora';
   @override
-  String get dateTime => 'Fecha y hora';
-  @override
   String get today => 'Hoy';
   @override
   String get tomorrow => 'Mañana';
@@ -229,6 +229,8 @@ class SEs extends S {
   @override
   String get addFavorite => 'Añadir a favoritos';
   @override
+  String get savePoint => 'Guardar este punto';
+  @override
   String get removeFavorite => 'Quitar de favoritos';
   @override
   String get useMyLocation => 'Usar mi ubicación';
@@ -242,11 +244,9 @@ class SEs extends S {
   @override
   String get fitRoute => 'Ajustar ruta';
   @override
+  String get panelHeight => 'Altura del panel';
+  @override
   String get demoBadge => 'Demo · datos ficticios';
-  @override
-  String get direct => 'Directo';
-  @override
-  String transfersShort(int n) => '$n transb.';
   @override
   String fareZones(String codes) => 'Zonas: $codes';
   @override

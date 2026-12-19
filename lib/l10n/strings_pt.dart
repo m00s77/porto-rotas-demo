@@ -22,6 +22,8 @@ class SPt extends S {
   @override
   String get remove => 'Remover';
   @override
+  String get rename => 'Mudar o nome';
+  @override
   String get clear => 'Limpar';
   @override
   String get origin => 'Origem';
@@ -47,7 +49,7 @@ class SPt extends S {
   @override
   String get departAt => 'Partir às';
   @override
-  String get arriveBy => 'Chegar até';
+  String get arriveBy => 'Chegar às';
   @override
   String get transport => 'Transportes';
   @override
@@ -202,8 +204,6 @@ class SPt extends S {
   @override
   String get time => 'Hora';
   @override
-  String get dateTime => 'Data e hora';
-  @override
   String get today => 'Hoje';
   @override
   String get tomorrow => 'Amanhã';
@@ -234,6 +234,8 @@ class SPt extends S {
   @override
   String get addFavorite => 'Adicionar aos favoritos';
   @override
+  String get savePoint => 'Guardar este ponto';
+  @override
   String get removeFavorite => 'Remover dos favoritos';
   @override
   String get useMyLocation => 'Usar a minha localização';
@@ -247,11 +249,9 @@ class SPt extends S {
   @override
   String get fitRoute => 'Ajustar rota';
   @override
+  String get panelHeight => 'Altura do painel';
+  @override
   String get demoBadge => 'Demo · dados fictícios';
-  @override
-  String get direct => 'Direto';
-  @override
-  String transfersShort(int n) => '$n transb.';
   @override
   String fareZones(String codes) => 'Zonas: $codes';
   @override

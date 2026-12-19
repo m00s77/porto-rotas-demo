@@ -44,6 +44,7 @@ abstract class S {
   String get now;
   String get share;
   String get remove;
+  String get rename;
   String get clear;
   String get origin;
   String get destination;
@@ -135,7 +136,6 @@ abstract class S {
   // ── Data e hora ──
   String get date;
   String get time;
-  String get dateTime;
   String get today;
   String get tomorrow;
   List<String> get weekdays;
@@ -146,6 +146,7 @@ abstract class S {
   String get noFavoritesShort;
   String get dragToReorder;
   String get addFavorite;
+  String get savePoint;
   String get removeFavorite;
   String get useMyLocation;
   String get myLocation;
@@ -154,9 +155,8 @@ abstract class S {
 
   // ── Mapa / rotas ──
   String get fitRoute;
+  String get panelHeight;
   String get demoBadge;
-  String get direct;
-  String transfersShort(int n);
   String fareZones(String codes);
   String get fareDayPass;
   String fareMonthly(int n);

@@ -14,6 +14,9 @@ class PlaceSearchController extends ChangeNotifier {
   List<Place> suggestions = const [];
   bool searching = false;
 
+  /// Ponto tocado no mapa, ou posição atual, que está na caixa (pode guardar-se nos favoritos).
+  Place? point;
+
   Timer? _debounce;
 
   /// Nº do último pedido: respostas atrasadas de pedidos anteriores são ignoradas
@@ -25,6 +28,7 @@ class PlaceSearchController extends ChangeNotifier {
 
   void onChanged(String query) {
     _debounce?.cancel();
+    point = null; // o texto deixou de ser o do ponto
     final seq = ++_seq;
     final q = query.trim();
     if (q.length < 2) {
@@ -45,8 +49,9 @@ class PlaceSearchController extends ChangeNotifier {
   }
 
   /// Define o texto mostrado (local escolhido, ponto no mapa…) e fecha a pesquisa.
-  void setText(String value) {
+  void setText(String value, {Place? point}) {
     cancel();
+    this.point = point;
     text.text = value;
     _set(const [], searching: false);
   }

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/trip.dart';
-import '../l10n/strings.dart';
 
 /// Cor de texto legível sobre [bg].
 Color onColor(Color bg) =>
@@ -74,7 +73,7 @@ class TripCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              // Linha 2: troços (linha única com scroll lateral) e transbordos.
+              // Linha 2: troços (linha única com scroll lateral) e título.
               Row(
                 children: [
                   Expanded(
@@ -131,20 +130,10 @@ class TripCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                   if (trip.fareInfo != null) ...[
-                    FareChip(title: trip.fareInfo!.title),
                     const SizedBox(width: 8),
+                    FareChip(title: trip.fareInfo!.title),
                   ],
-                  Text(
-                    trip.changes == 0
-                        ? S.of(context).direct
-                        : S.of(context).transfersShort(trip.changes),
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: scheme.onSurfaceVariant),
-                  ),
                 ],
               ),
             ],

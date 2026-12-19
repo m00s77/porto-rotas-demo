@@ -64,7 +64,6 @@ class PreferencesBottomSheet extends StatefulWidget {
 }
 
 class _PreferencesBottomSheetState extends State<PreferencesBottomSheet> {
-  late bool _arriveBy = widget.prefs.arriveBy;
   late String _optimize = _optimizeKeys.contains(widget.prefs.optimize)
       ? widget.prefs.optimize
       : 'fastest';
@@ -84,7 +83,7 @@ class _PreferencesBottomSheetState extends State<PreferencesBottomSheet> {
 
   void _save() {
     widget.onSave(AppPreferences(
-        arriveBy: _arriveBy,
+        arriveBy: widget.prefs.arriveBy, // escolhido em "Horário"
         optimize: _optimize,
         maxWalk: _maxWalk,
         modes: _modes));
@@ -133,15 +132,6 @@ class _PreferencesBottomSheetState extends State<PreferencesBottomSheet> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
               child: Column(
                 children: [
-                  _OptionRow(
-                    icon: Icons.schedule,
-                    label: s.schedule,
-                    child: _Dropdown<bool>(
-                      value: _arriveBy,
-                      items: {false: s.departAt, true: s.arriveBy},
-                      onChanged: (v) => setState(() => _arriveBy = v),
-                    ),
-                  ),
                   _OptionRow(
                     icon: Icons.directions_transit,
                     label: s.transport,

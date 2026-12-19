@@ -38,7 +38,8 @@ class PlannerViewModel extends ChangeNotifier {
         camera = camera ?? RouteCamera(),
         originSearch = PlaceSearchController(repository),
         destSearch = PlaceSearchController(repository) {
-    prefs = _prefsStore.load();
+    // A app abre sempre em "Agora" (partida); "Chegar às" não passa de sessão.
+    prefs = _prefsStore.load().copyWith(arriveBy: false);
     selectedDateTime = _now();
   }
 
@@ -84,14 +85,28 @@ class PlannerViewModel extends ChangeNotifier {
   static String _coordsLabel(LatLng p) => S.current.mapPoint(
       '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}');
 
+  /// Põe um ponto (tocado no mapa ou a posição atual) na caixa; [text] é o que
+  /// se mostra, por omissão as coordenadas.
+  static void _setPoint(PlaceSearchController search, LatLng p,
+      {String? text}) {
+    final label = _coordsLabel(p);
+    search.setText(text ?? label,
+        point: Place(
+            id: '${p.latitude},${p.longitude}',
+            name: label,
+            lat: p.latitude,
+            lon: p.longitude,
+            type: 'point'));
+  }
+
   void onMapTap(LatLng point) {
     _cancelSearches();
     if (origin == null) {
       origin = point;
-      originSearch.setText(_coordsLabel(point));
+      _setPoint(originSearch, point);
     } else {
       destination = point;
-      destSearch.setText(_coordsLabel(point));
+      _setPoint(destSearch, point);
     }
     notifyListeners();
     planTrip();
@@ -102,10 +117,10 @@ class PlannerViewModel extends ChangeNotifier {
     final p = LatLng(place.lat, place.lon);
     if (isOrigin) {
       origin = p;
-      originSearch.setText(place.name);
+      originSearch.setText(place.displayName);
     } else {
       destination = p;
-      destSearch.setText(place.name);
+      destSearch.setText(place.displayName);
     }
     notifyListeners();
     await planTrip();
@@ -131,9 +146,9 @@ class PlannerViewModel extends ChangeNotifier {
     final tmp = origin;
     origin = destination;
     destination = tmp;
-    final tmpText = originSearch.text.text;
-    originSearch.setText(destSearch.text.text);
-    destSearch.setText(tmpText);
+    final tmpText = originSearch.text.text, tmpPoint = originSearch.point;
+    originSearch.setText(destSearch.text.text, point: destSearch.point);
+    destSearch.setText(tmpText, point: tmpPoint);
     notifyListeners();
     planTrip();
   }
@@ -177,7 +192,7 @@ class PlannerViewModel extends ChangeNotifier {
 
   void _setOrigin(LatLng p) {
     origin = p;
-    originSearch.setText(myLocationLabel);
+    _setPoint(originSearch, p, text: myLocationLabel);
     errorMessage = null;
     if (destination == null) camera.moveTo(p);
     notifyListeners();
@@ -283,16 +298,19 @@ class PlannerViewModel extends ChangeNotifier {
 
   // ---- Hora e opções (alterações voltam a pesquisar) -----------------------
 
-  void updateDateTime(DateTime dt) {
+  /// Hora escolhida: de partida ou, com [arriveBy], de chegada.
+  void updateDateTime(DateTime dt, {bool arriveBy = false}) {
     followNow = false;
+    prefs = prefs.copyWith(arriveBy: arriveBy);
     selectedDateTime = dt;
     notifyListeners();
     planTrip();
   }
 
-  /// Volta ao modo "Agora".
+  /// Volta ao modo "Agora" (partida à hora atual).
   void resetToNow() {
     followNow = true;
+    prefs = prefs.copyWith(arriveBy: false);
     selectedDateTime = _now();
     notifyListeners();
     planTrip();

@@ -13,6 +13,8 @@ import '../../viewmodels/reminder_controller.dart';
 import '../../data/trip_repository.dart';
 import '../../services/clock_service.dart';
 import '../../widgets/map_widget.dart';
+import '../../widgets/favorites_sheet.dart';
+import '../../widgets/resizable_panel_layout.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/trip_detail_timeline.dart';
 import '../../widgets/bottom_sheet_prefs.dart';
@@ -67,25 +69,20 @@ class _PlannerScreenState extends State<PlannerScreen> with _PlannerShare {
     });
   }
 
-  bool _collapsed = false;
-
-  void _setCollapsed(PlannerViewModel vm, bool value) {
-    if (_collapsed == value) return;
-    FocusScope.of(context).unfocus();
-    setState(() => _collapsed = value);
-    // O mapa muda de tamanho com o painel: voltar a enquadrar a rota no fim da animação.
-    Future.delayed(const Duration(milliseconds: 280), () {
-      if (mounted) vm.fitRoute();
-    });
-  }
-
   Future<void> _pickDateTime(PlannerViewModel vm) async {
-    final choice = await showDateTimeSheet(context, initial: vm.queryDateTime);
+    final choice = await showDateTimeSheet(context,
+        initial: vm.queryDateTime,
+        mode: vm.followNow
+            ? ScheduleMode.now
+            : vm.prefs.arriveBy
+                ? ScheduleMode.arriveBy
+                : ScheduleMode.departAt);
     if (choice == null) return;
-    if (choice.now) {
+    if (choice.mode == ScheduleMode.now) {
       vm.resetToNow();
     } else {
-      vm.updateDateTime(choice.dateTime!);
+      vm.updateDateTime(choice.dateTime,
+          arriveBy: choice.mode == ScheduleMode.arriveBy);
     }
   }
 
@@ -122,118 +119,99 @@ class _PlannerScreenState extends State<PlannerScreen> with _PlannerShare {
             if (!didPop && showDetail) vm.backToList();
           },
           child: Scaffold(
-            body: LayoutBuilder(
-              builder: (context, constraints) {
-                // Com o detalhe de uma rota aberto, o painel nunca passa de 50% do ecrã.
-                final inDetail = showDetail && hasTrip && !_collapsed;
-                final maxPanel = constraints.maxHeight * (inDetail ? 0.5 : 0.7);
-                return Column(
-                  children: [
-                    Expanded(
-                      child: RepaintBoundary(
-                        key: _mapKey,
-                        child: Selector<PlannerViewModel,
-                            (LatLng?, LatLng?, Trip?, LatLng?)>(
-                          selector: (_, v) => (
-                            v.origin,
-                            v.destination,
-                            v.activeTrip,
-                            v.showDetail ? v.highlightedStop : null
-                          ),
-                          builder: (_, m, __) => MapWidget(
-                            mapController: vm.camera.controller,
-                            origin: m.$1,
-                            destination: m.$2,
-                            activeTrip: m.$3,
-                            highlightedStop: m.$4,
-                            onFitBounds: vm.fitRoute,
-                            onTap: vm.onMapTap,
-                            onStopTap: vm.tapMapStop,
-                          ),
-                        ),
+            body: ResizablePanelLayout(
+              detail: showDetail && hasTrip,
+              // O mapa muda de tamanho com o painel: voltar a enquadrar a rota.
+              onResized: vm.fitRoute,
+              map: RepaintBoundary(
+                key: _mapKey,
+                child: Selector<PlannerViewModel,
+                    (LatLng?, LatLng?, Trip?, LatLng?)>(
+                  selector: (_, v) => (
+                    v.origin,
+                    v.destination,
+                    v.activeTrip,
+                    v.showDetail ? v.highlightedStop : null
+                  ),
+                  builder: (_, m, __) => MapWidget(
+                    mapController: vm.camera.controller,
+                    origin: m.$1,
+                    destination: m.$2,
+                    activeTrip: m.$3,
+                    highlightedStop: m.$4,
+                    onFitBounds: vm.fitRoute,
+                    onTap: vm.onMapTap,
+                    onStopTap: vm.tapMapStop,
+                  ),
+                ),
+              ),
+              collapsedContent: _buildCollapsedSummary(vm),
+              content: showDetail && hasTrip
+                  ? _buildDetail(vm)
+                  : SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildSearch(vm),
+                          _buildOptionsRow(vm),
+                          _buildResults(vm),
+                        ],
                       ),
                     ),
-                    // Painel inferior: ocupa só a altura do conteúdo (até 70% do ecrã).
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: maxPanel),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: _scheme.surface,
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(24)),
-                          boxShadow: const [
-                            BoxShadow(blurRadius: 12, color: Colors.black26)
-                          ],
-                        ),
-                        child: SafeArea(
-                          top: false,
-                          child: AnimatedSize(
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeOut,
-                            alignment: Alignment.topCenter,
-                            child: inDetail
-                                // Detalhe: cabeçalho fixo + percurso com scroll próprio.
-                                ? Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      _buildHandle(vm),
-                                      Selector<PlannerViewModel, Trip?>(
-                                        selector: (_, v) => v.activeTrip,
-                                        builder: (_, trip, __) => trip == null
-                                            ? const SizedBox.shrink()
-                                            : _buildDetailHeader(vm, trip),
-                                      ),
-                                      Flexible(
-                                        child: Selector<PlannerViewModel,
-                                            (Trip?, int, Set<String>, LatLng?)>(
-                                          selector: (_, v) => (
-                                            v.activeTrip,
-                                            v.selectedTripIndex,
-                                            v.expandedStops,
-                                            v.highlightedStop
-                                          ),
-                                          builder: (_, d, __) => d.$1 == null
-                                              ? const SizedBox.shrink()
-                                              : TripDetailTimeline(
-                                                  trip: d.$1!,
-                                                  tripIndex: d.$2,
-                                                  expandedStops: d.$3,
-                                                  onToggleStops: vm.toggleStops,
-                                                  onBack: vm.backToList,
-                                                  highlighted: d.$4,
-                                                  onStopTap: vm.highlightStop,
-                                                  onWalkNavigate:
-                                                      _openWalkNavigation,
-                                                ),
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : SingleChildScrollView(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        _buildHandle(vm),
-                                        if (_collapsed)
-                                          _buildCollapsedSummary(vm)
-                                        else ...[
-                                          _buildSearch(vm),
-                                          _buildOptionsRow(vm),
-                                          _buildResults(vm),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
             ),
           ),
         ));
+  }
+
+  /// Detalhe: cabeçalho fixo + percurso com scroll próprio.
+  Widget _buildDetail(PlannerViewModel vm) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Selector<PlannerViewModel, Trip?>(
+          selector: (_, v) => v.activeTrip,
+          builder: (_, trip, __) => trip == null
+              ? const SizedBox.shrink()
+              : _buildDetailHeader(vm, trip),
+        ),
+        Flexible(
+          child: Selector<PlannerViewModel, (Trip?, int, Set<String>, LatLng?)>(
+            selector: (_, v) => (
+              v.activeTrip,
+              v.selectedTripIndex,
+              v.expandedStops,
+              v.highlightedStop
+            ),
+            builder: (_, d, __) => d.$1 == null
+                ? const SizedBox.shrink()
+                : TripDetailTimeline(
+                    trip: d.$1!,
+                    tripIndex: d.$2,
+                    expandedStops: d.$3,
+                    onToggleStops: vm.toggleStops,
+                    onBack: vm.backToList,
+                    highlighted: d.$4,
+                    onStopTap: vm.highlightStop,
+                    onWalkNavigate: _openWalkNavigation,
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Guarda nos favoritos o ponto da caixa, com o nome que se escolher.
+  Future<void> _savePoint(
+      PlaceSearchController ctrl, FavoritesService favs) async {
+    final point = ctrl.point;
+    if (point == null) return;
+    final name = await showPlaceNameDialog(context, point,
+        title: S.of(context).savePoint, empty: true);
+    if (name == null || favs.isFavorite(point)) return;
+    final saved = point.renamed(name);
+    await favs.toggle(saved);
+    // Mostrar o nome na caixa, se entretanto não mudou de local.
+    if (mounted && ctrl.point == point) ctrl.setText(saved.displayName);
   }
 
   Widget _buildSearch(PlannerViewModel vm) {
@@ -263,6 +241,11 @@ class _PlannerScreenState extends State<PlannerScreen> with _PlannerShare {
             favorites: favs.items,
             isFavorite: favs.isFavorite,
             onToggleFavorite: favs.toggle,
+            // Enquanto localiza, a posição ainda pode mudar.
+            onSavePoint:
+                locating || ctrl.point == null || favs.isFavorite(ctrl.point!)
+                    ? null
+                    : () => _savePoint(ctrl, favs),
           ),
         );
 
@@ -376,40 +359,6 @@ class _PlannerScreenState extends State<PlannerScreen> with _PlannerShare {
     );
   }
 
-  /// Puxador: tocar alterna; arrastar para baixo minimiza, para cima expande.
-  Widget _buildHandle(PlannerViewModel vm) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _setCollapsed(vm, !_collapsed),
-      onVerticalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        if (v > 100) _setCollapsed(vm, true);
-        if (v < -100) _setCollapsed(vm, false);
-      },
-      child: SizedBox(
-        width: double.infinity,
-        height: 22,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                    color: _scheme.outline,
-                    borderRadius: BorderRadius.circular(2))),
-            Icon(
-                _collapsed
-                    ? Icons.keyboard_arrow_up
-                    : Icons.keyboard_arrow_down,
-                size: 18,
-                color: _scheme.outline),
-          ],
-        ),
-      ),
-    );
-  }
-
   /// Linha única mostrada com o painel minimizado: percurso e, se houver rota,
   /// quanto falta para partir o 1.º veículo (não o início a pé).
   Widget _buildCollapsedSummary(PlannerViewModel vm) {
@@ -429,7 +378,6 @@ class _PlannerScreenState extends State<PlannerScreen> with _PlannerShare {
               : vm.destSearch.text.text,
           now: now,
           queryDate: vm.queryDateTime,
-          onExpand: () => _setCollapsed(vm, false),
           onToggleReminder: (t) => _toggleReminder(vm, t),
         );
       },

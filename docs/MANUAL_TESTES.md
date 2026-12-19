@@ -35,7 +35,7 @@ A demo não precisa de internet para as rotas, porque os dados são gerados na a
 ### Verificar o ficheiro (opcional)
 Na página da *release* está o SHA-256 do APK. No Windows (PowerShell), o valor calculado deve ser igual:
 ```powershell
-Get-FileHash .\porto-rotas-demo-1.1.0.apk -Algorithm SHA256
+Get-FileHash .\porto-rotas-demo-<versão>.apk -Algorithm SHA256
 ```
 
 ---
@@ -98,14 +98,17 @@ No 1.º arranque, a app pede autorização para a localização.
 | 3 | Procurar um troço com tempo real | Mostra o atraso ou adiantamento e a hora prevista no horário |
 | 4 | Tocar numa paragem da linha temporal | A paragem fica destacada no mapa |
 | 5 | Botão **ajustar rota** (canto superior direito do mapa) | O mapa enquadra o percurso todo |
-| 6 | Na lista de rotas, ver o chip ao lado de "Direto" / "transb." | Rotas com transporte mostram a zona (ex.: **Z2**); rotas só a pé não mostram |
+| 6 | Na lista de rotas, ver a etiqueta à direita das linhas | Rotas com transporte mostram a zona (ex.: **Z2**); rotas só a pé não mostram |
 | 7 | No detalhe, descer até ao fim da linha temporal | Aparece **Título necessário** com a zona, o preço, o passe 24 h, as zonas (DEMO1, DEMO2…) e o passe mensal |
-| 8 | Repetir com um destino mais longe (ex.: Trindade → Matosinhos Sul) | A zona sobe (Z3 ou Z4) e o preço também |
+| 8 | Arrastar a pega do painel para cima e depois para baixo | O painel passa a 2/3 do ecrã, volta a meio ecrã e, por fim, fica minimizado com o resumo da rota |
+| 9 | Tocar na pega sem arrastar | Nada muda, e o mapa não regista o toque |
+| 10 | Num troço a pé, tocar em **Navegar a pé** | Abre o Google Maps com a navegação a pé até à paragem ou ao destino |
+| 11 | Repetir com um destino mais longe (ex.: Trindade → Matosinhos Sul) | A zona sobe (Z3 ou Z4) e o preço também |
 
-### 4.3 Data, hora e opções
+### 4.3 Horário e opções
 | # | Passos | Resultado esperado |
 |---|---|---|
-| 1 | Abrir **data e hora** e escolher *Chegar até* amanhã às 09:00 | As rotas chegam antes das 09:00 |
+| 1 | Tocar em **Agora** e escolher *Chegar às*, amanhã, 09:00 | As rotas chegam antes das 09:00 |
 | 2 | Em **Opções**, deixar só *Metro* | Só aparecem rotas de metro (com troços a pé) |
 | 3 | Em **Opções**, mudar o **Idioma** para English, Français e Español | Toda a interface muda logo; cada idioma tem a sua bandeira |
 | 4 | Em **Opções**, mudar o **Tema** para escuro | A interface e o mapa ficam em modo escuro |
@@ -116,7 +119,9 @@ No 1.º arranque, a app pede autorização para a localização.
 |---|---|---|
 | 1 | Marcar "Casa da Música" como favorito (estrela) | Aparece na lista de favoritos |
 | 2 | Abrir os favoritos, arrastar para reordenar e remover um | A ordem e a remoção ficam guardadas |
-| 3 | Numa rota, tocar em **Partilhar** e escolher "hora de chegada" ou "trajeto completo" | Abre a partilha do Android com o texto e uma ligação para o mapa |
+| 3 | Tocar num ponto do mapa, tocar na estrela da caixa e escolher **Guardar este ponto** | Pede um nome e guarda o ponto nos favoritos. Também funciona com "A minha localização" |
+| 4 | Em **Opções → Favoritos**, tocar no lápis de um ponto | O nome muda. As paragens não têm lápis |
+| 5 | Numa rota, tocar em **Partilhar** e escolher "hora de chegada" ou "trajeto completo" | Abre a partilha do Android com o texto e uma ligação para o mapa |
 
 ### 4.5 Lembrete de partida
 | # | Passos | Resultado esperado |
@@ -137,6 +142,8 @@ Os testes cobrem:
 - o filtro por transportes;
 - a hora de partida e a passagem da meia-noite;
 - o PlannerViewModel (pesquisa, respostas atrasadas, preferências);
+- os favoritos (guardar um ponto e mudar o nome) e o horário (agora, partir às, chegar às);
+- a linha temporal e as alturas do painel;
 - o lembrete no iPhone (alarme agendado, botão "Desligar");
 - o lembrete (reagendar com atraso, desligar depois da partida);
 - os idiomas e o idioma do sistema;

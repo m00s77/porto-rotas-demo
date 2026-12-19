@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="assets/branding/logo_full.png" alt="Porto Rotas" width="220">
+  <img src="assets/branding/logo_mark.png" alt="Logótipo do Porto Rotas" width="200">
 </p>
 
 <h1 align="center">Porto Rotas — Demo</h1>
 
 <p align="center">
-  Planeador de rotas de transportes públicos para a Área Metropolitana do Porto, feito em Flutter.<br>
+  Planeador de rotas de transportes públicos para a Área Metropolitana do Porto, para Android e iOS, feito em Flutter.<br>
   <b>Versão de demonstração: todos os horários, linhas e operadores são fictícios.</b>
 </p>
 
@@ -21,15 +21,15 @@
 O Porto Rotas responde a uma pergunta simples: **"como chego de A a B de transportes públicos, e quando tenho de sair?"**
 
 A app junta numa só experiência:
-- o planeamento de rotas (autocarro, metro, comboio e a pé);
+- o planeamento de rotas (autocarro, metro, comboio e a pé), com a zona e o preço do título necessário;
 - a hora de partida em contagem decrescente;
 - um lembrete com alarme que avisa quando está na hora de sair.
 
-Também mostra o percurso no mapa e permite partilhar a hora de chegada.
+Também mostra o percurso no mapa, guarda os locais favoritos e permite partilhar a hora de chegada.
 
 A versão real usa a API de um parceiro de dados de transportes, com autorização. Esse acesso não pode ser publicado, por isso **este repositório tem só a versão de demonstração**.
 - Os dados vêm de uma fonte fictícia (`DemoTripRepository`) gerada na própria app, sem rede nem chaves.
-- O resto da app (interface, lógica, lembretes, idiomas) é o mesmo da versão real.
+- O resto da app (interface, lógica, lembretes, idiomas) segue a versão real.
 
 > Os nomes e as coordenadas dos locais são pontos públicos da cidade. As linhas ("D42", "MA"), os horários, os atrasos, as zonas e preços e os operadores ("Demo Bus", "Demo Metro", "Demo Rail") são inventados e não correspondem a nenhum serviço real.
 
@@ -39,38 +39,47 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/01_planner.png" width="200"> | <img src="docs/screenshots/02_routes.png" width="200"> | <img src="docs/screenshots/03_detail.png" width="200"> | <img src="docs/screenshots/04_options.png" width="200"> |
 
-| Pesquisa | Data e hora | Modo escuro | Lembrete |
+| Pesquisa | Horário | Modo escuro | Lembrete e painel minimizado |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/05_search.png" width="200"> | <img src="docs/screenshots/06_datetime.png" width="200"> | <img src="docs/screenshots/07_dark.png" width="200"> | <img src="docs/screenshots/08_reminder.png" width="200"> |
 
-| Título necessário |
-|:---:|
-| <img src="docs/screenshots/09_fare.png" width="200"> |
+| Painel expandido e título necessário | Favoritos |
+|:---:|:---:|
+| <img src="docs/screenshots/09_fare.png" width="200"> | <img src="docs/screenshots/10_favorites.png" width="200"> |
 
 ## Funcionalidades
 
 **Planeamento**
 - Pesquisa de origem e destino com sugestões. A pesquisa ignora acentos e maiúsculas.
 - Origem automática na posição atual. Também se pode escolher um ponto tocando no mapa, e trocar origem e destino com um toque.
-- Partir agora, partir a uma hora ou chegar até uma hora, em qualquer dia.
-- Até 5 rotas alternativas, com duração, número de transbordos, linhas usadas e a zona do título (ex.: "Z2").
+- **Horário** num só sítio: *Agora*, *Partir às* ou *Chegar às*, até 15 dias à frente.
+- Até 5 rotas alternativas, com as horas, a duração, as linhas usadas e a zona do título (ex.: "Z2").
 - Contagem decrescente até à partida ("Faltam 7 min para…").
 
 **Detalhe da rota**
-- Linha temporal com todos os troços: a pé (com a distância), linha, destino da linha, operador, paragens intermédias e códigos de paragem.
+- Linha temporal da origem ao destino, com todos os troços: a pé (com a distância), linha, destino da linha, operador, paragens intermédias e códigos de paragem.
+- Nos transbordos, mostra a paragem de saída e a de entrada.
 - Tempo real (simulado na demo): atraso ou adiantamento e a hora prevista no horário.
 - Percurso desenhado no mapa com a cor de cada linha. Tocar numa paragem destaca-a no mapa.
-- Abrir o trajeto no Google Maps.
+- Navegação a pé no Google Maps em todos os troços a pé, incluindo nos transbordos.
 - Título de transporte necessário: zona, preço da viagem, passe de 24 h, zonas atravessadas e passe mensal equivalente (valores ilustrativos na demo).
 
+**Painel ajustável**
+- O painel sobre o mapa ajusta-se só por arrastamento: minimizado, altura normal ou, no detalhe de uma rota, 2/3 do ecrã.
+- Minimizado, mostra o percurso, a contagem decrescente e o sino do lembrete.
+- Falhar a pega por pouco não conta como toque no mapa.
+
+**Favoritos**
+- Guardar paragens, um ponto tocado no mapa ou a localização atual, com um nome à escolha.
+- Mudar o nome dos pontos guardados, reordenar a arrastar e remover.
+
 **Lembrete de partida**
-- Notificação contínua com contagem decrescente, que continua com a app fechada (serviço em primeiro plano).
+- Notificação contínua com contagem decrescente, que continua com a app fechada (Android; ver [diferenças no iOS](#diferenças-no-ios)).
 - Alarme 5 minutos antes da partida.
 - O lembrete reagenda-se quando o transporte se atrasa (tempo real) e desliga-se depois da partida.
 
 **Personalização**
 - Transportes a usar (autocarro, metro, comboio, a pé), distância máxima a pé e prioridade (mais rápida, menos transbordos, menos caminhada).
-- Favoritos: adicionar, reordenar a arrastar e remover.
 - Tema claro, escuro ou do sistema.
 - **4 idiomas**: Português (PT), English, Français e Español. Por omissão segue o idioma do sistema; as bandeiras são desenhadas com `CustomPainter`.
 
@@ -84,12 +93,12 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 | Linguagem e framework | **Dart 3**, **Flutter** (Material 3), Android e iOS |
 | Arquitetura | MVVM com **Provider** (`ChangeNotifier`), repositório por interface (`TripRepository`), `Result<T>` em vez de exceções entre camadas |
 | Mapa | **flutter_map** + **OpenStreetMap**, tiles guardados em disco (`flutter_cache_manager`) |
-| Localização | **geolocator**, **permission_handler** |
+| Localização | **geolocator** |
 | Notificações e alarmes | **flutter_local_notifications**, **timezone**, serviço em primeiro plano, alarmes exatos (Android), avisos agendados no sistema (iOS) |
 | Armazenamento local | **shared_preferences** (opções, favoritos, tema, idioma) |
 | Internacionalização | Classe `S` própria com 4 idiomas e escolha do idioma na app |
 | Partilha e ligações | **share_plus**, **url_launcher** |
-| Qualidade | `flutter_lints`, testes unitários e de widgets (`flutter_test`), teste ponta a ponta (`integration_test`) num simulador de iPhone com **GitHub Actions** |
+| Qualidade | `flutter_lints`, 55 testes unitários e de widgets (`flutter_test`), teste ponta a ponta (`integration_test`) num simulador de iPhone com **GitHub Actions** |
 
 **Na versão real (não incluída aqui):**
 - um proxy *serverless* guarda as credenciais da API fora da app;
@@ -110,7 +119,7 @@ lib/
 ├── screens/     arranque e planeador
 ├── services/    localização, favoritos, lembretes, partilha, cache de mapas
 ├── viewmodels/  PlannerViewModel, ReminderController, pesquisa
-└── widgets/     mapa, cartões de rota, linha temporal, opções, bandeiras
+└── widgets/     mapa, painel ajustável, cartões de rota, linha temporal, horário, opções, favoritos, bandeiras
 test/            testes (modelos, regras, viewmodels, dados demo, widgets)
 integration_test/  teste ponta a ponta (telemóvel ou simulador)
 ios/ android/    projetos nativos
@@ -175,7 +184,7 @@ Os passos completos, incluindo a instalação em Samsung e Pixel e os cenários 
 - **Acessibilidade:** rever etiquetas para leitores de ecrã, contraste e tamanhos de letra grandes.
 - **Internacionalização:** migrar os textos para ficheiros ARB (`flutter gen-l10n`), para facilitar tradutores externos.
 - **Monitorização:** relatórios de erros (Crashlytics ou Sentry) com respeito pela privacidade.
-- **Mais funcionalidades:** avisos de perturbações, widgets no ecrã inicial, modo offline com as últimas rotas e acessibilidade das paragens.
+- **Mais funcionalidades:** widgets no ecrã inicial, versão para relógio (Wear OS) e acessibilidade das paragens.
 - **Distribuição:** publicar na Play Store, com assinatura própria e *app bundle*.
 
 ## Licença e créditos

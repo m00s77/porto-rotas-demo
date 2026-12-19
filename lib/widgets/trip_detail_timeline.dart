@@ -54,7 +54,7 @@ class TripDetailTimeline extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(10, 8, 12, 12),
       children: [
-        ...subs.asMap().entries.map((entry) {
+        ...subs.asMap().entries.expand((entry) {
           final sIdx = entry.key;
           final sub = entry.value;
           final isWalk = sub.isWalk;
@@ -76,25 +76,35 @@ class TripDetailTimeline extends StatelessWidget {
                   ? Icons.train
                   : Icons.directions_bus;
 
-          final startPoint = _startOf(sub);
-          // Navegação a pé só no troço inicial e no final.
-          final walkFrom = _walkStart(sub);
-          final walkTo = _walkEnd(sub);
+          final prev = isFirstSub ? null : subs[sIdx - 1];
+          final next = isLastSub ? null : subs[sIdx + 1];
+          final startPoint =
+              _startOf(sub) ?? (prev == null ? null : _endOf(prev));
+          // Navegação a pé em todos os troços a pé, incluindo nos transbordos.
+          final walkFrom =
+              _walkStart(sub) ?? (prev == null ? null : _endOf(prev));
+          final walkTo =
+              _walkEnd(sub) ?? (next == null ? null : _startOf(next));
           final canNavigate = isWalk &&
-              (isFirstSub || isLastSub) &&
               walkFrom != null &&
-              walkTo != null;
+              walkTo != null &&
+              walkFrom != walkTo;
 
-          return _TimelineRow(
+          // Transbordo direto entre paragens diferentes: mostra também a saída.
+          final alightPoint = prev == null ? null : _endOf(prev);
+          final showAlight = prev != null &&
+              !prev.isWalk &&
+              !isWalk &&
+              prev.toName != null &&
+              prev.toName != sub.fromName;
+
+          final row = _TimelineRow(
             isWalk: isWalk,
             isFirst: isFirstSub,
-            isLast: isLastSub,
             time: sub.departureTimeToShow ?? '',
-            fromName: isWalk
-                ? (sub.fromName ?? S.of(context).stop)
-                : (sub.passings.firstOrNull?.label ??
-                    sub.fromName ??
-                    S.of(context).stop),
+            fromName: sub.fromName ??
+                prev?.toName ??
+                (isFirstSub ? S.of(context).origin : S.of(context).stop),
             lineColor: lineColor,
             highlighted: startPoint != null && startPoint == highlighted,
             onTap: startPoint == null ? null : () => onStopTap(startPoint),
@@ -121,9 +131,9 @@ class TripDetailTimeline extends StatelessWidget {
                     FilledButton.tonalIcon(
                       onPressed: () => onWalkNavigate(walkFrom, walkTo),
                       icon: const Icon(Icons.navigation, size: 20),
-                      label: Text(isFirstSub
-                          ? S.of(context).walkNavToStop
-                          : S.of(context).walkNavToDest),
+                      label: Text(isLastSub
+                          ? S.of(context).walkNavToDest
+                          : S.of(context).walkNavToStop),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 40),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -245,11 +255,26 @@ class TripDetailTimeline extends StatelessWidget {
               ],
             ),
           );
+          return [
+            if (showAlight)
+              _TimelineRow(
+                isWalk: false,
+                isFirst: false,
+                time: prev.arrivalTimeToShow ?? '',
+                fromName: prev.toName!,
+                lineColor: Colors.transparent,
+                highlighted: alightPoint != null && alightPoint == highlighted,
+                onTap:
+                    alightPoint == null ? null : () => onStopTap(alightPoint),
+                child: const SizedBox.shrink(),
+              ),
+            row,
+          ];
         }),
+        // Chegada: ponto cheio, como na partida.
         _TimelineRow(
           isWalk: false,
-          isFirst: false,
-          isLast: true,
+          isFirst: true,
           time: endTime,
           fromName: endName,
           lineColor: Colors.transparent,
@@ -309,8 +334,8 @@ class _FareFooter extends StatelessWidget {
               children: [
                 Expanded(
                     child: Text(s.fareMonthly(fare.monthlyZones!),
-                        style: TextStyle(
-                            fontSize: 14, color: scheme.onSurface))),
+                        style:
+                            TextStyle(fontSize: 14, color: scheme.onSurface))),
                 Text(_eur(fare.monthlyPrice!),
                     style: TextStyle(
                         fontSize: 14,
@@ -328,7 +353,6 @@ class _FareFooter extends StatelessWidget {
 class _TimelineRow extends StatelessWidget {
   final bool isWalk;
   final bool isFirst;
-  final bool isLast;
   final String time;
   final String fromName;
   final Color lineColor;
@@ -341,7 +365,6 @@ class _TimelineRow extends StatelessWidget {
     this.onTap,
     required this.isWalk,
     required this.isFirst,
-    required this.isLast,
     required this.time,
     required this.fromName,
     required this.lineColor,
@@ -380,7 +403,6 @@ class _TimelineRow extends StatelessWidget {
                 painter: _RailPainter(
                   isWalk: isWalk,
                   isFirst: isFirst,
-                  isLast: isLast,
                   lineColor: lineColor,
                   dotColor: Theme.of(context).colorScheme.primary,
                   holeColor: Theme.of(context).colorScheme.surface,
@@ -433,7 +455,6 @@ class _TimelineRow extends StatelessWidget {
 class _RailPainter extends CustomPainter {
   final bool isWalk;
   final bool isFirst;
-  final bool isLast;
   final Color lineColor;
   final Color dotColor;
   final Color holeColor;
@@ -441,7 +462,6 @@ class _RailPainter extends CustomPainter {
   _RailPainter({
     required this.isWalk,
     required this.isFirst,
-    required this.isLast,
     required this.lineColor,
     required this.dotColor,
     required this.holeColor,
@@ -484,11 +504,6 @@ class _RailPainter extends CustomPainter {
     } else {
       canvas.drawCircle(Offset(centerX, topY), dotRadius, dotBorderPaint);
       canvas.drawCircle(Offset(centerX, topY), dotRadius - 3, whitePaint);
-    }
-
-    if (isLast) {
-      final botY = size.height - dotRadius;
-      canvas.drawCircle(Offset(centerX, botY), dotRadius, dotFillPaint);
     }
   }
 
