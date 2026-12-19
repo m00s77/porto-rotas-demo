@@ -147,6 +147,7 @@ abstract class S {
   String get dragToReorder;
   String get addFavorite;
   String get savePoint;
+  String version(String version);
   String get removeFavorite;
   String get useMyLocation;
   String get myLocation;

@@ -231,6 +231,8 @@ class SEs extends S {
   @override
   String get savePoint => 'Guardar este punto';
   @override
+  String version(String version) => 'Versión $version';
+  @override
   String get removeFavorite => 'Quitar de favoritos';
   @override
   String get useMyLocation => 'Usar mi ubicación';

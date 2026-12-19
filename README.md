@@ -82,6 +82,7 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 **Personalização**
 - Transportes a usar (autocarro, metro, comboio, a pé), distância máxima a pé e prioridade (mais rápida, menos transbordos, menos caminhada).
 - Tema claro, escuro ou do sistema.
+- Versão instalada no fundo das Opções, com ligação para este repositório.
 - **4 idiomas**: Português (PT), English, Français e Español. Por omissão segue o idioma do sistema; as bandeiras são desenhadas com `CustomPainter`.
 
 **Partilha**
@@ -99,7 +100,7 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 | Armazenamento local | **shared_preferences** (opções, favoritos, tema, idioma) |
 | Internacionalização | Classe `S` própria com 4 idiomas e escolha do idioma na app |
 | Partilha e ligações | **share_plus**, **url_launcher** |
-| Qualidade | `flutter_lints`, 57 testes unitários e de widgets (`flutter_test`), teste ponta a ponta (`integration_test`) num simulador de iPhone com **GitHub Actions** |
+| Qualidade | `flutter_lints`, 59 testes unitários e de widgets (`flutter_test`), teste ponta a ponta (`integration_test`) num simulador de iPhone com **GitHub Actions** |
 
 **Na versão real (não incluída aqui):**
 - um proxy *serverless* guarda as credenciais da API fora da app;

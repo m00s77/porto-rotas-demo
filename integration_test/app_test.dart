@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:porto_rotas_demo/config/app_config.dart';
 import 'package:porto_rotas_demo/main.dart' as app;
 import 'package:porto_rotas_demo/services/ios_reminder_notifier.dart';
 import 'package:porto_rotas_demo/services/reminder_notifier.dart';
@@ -43,7 +44,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  testWidgets('pesquisar, ver rotas, abrir o detalhe e voltar', (tester) async {
+  testWidgets('pesquisar, ver rotas, abrir o detalhe, voltar e ver a versão',
+      (tester) async {
     await app.main();
     await waitFor(tester, find.byType(SearchField));
     await choose(tester, 0, 'trindade', 'Trindade');
@@ -57,6 +59,10 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.arrow_back));
     await waitFor(tester, find.byType(TripCard));
+
+    await tester.tap(find.byIcon(Icons.tune));
+    await waitFor(tester, find.textContaining(AppConfig.appVersion));
+    await look(tester);
   });
 
   testWidgets('iOS: o lembrete fica agendado no sistema', (tester) async {

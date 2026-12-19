@@ -31,6 +31,10 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Com a versão no nome da app (instalador e definições do Android) e sem
+        // ela no ícone do ecrã inicial.
+        manifestPlaceholders["launcherLabel"] = "Porto Rotas Demo"
+        manifestPlaceholders["appLabel"] = "Porto Rotas Demo $versionName"
     }
 
     signingConfigs {

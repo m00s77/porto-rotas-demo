@@ -236,6 +236,8 @@ class SPt extends S {
   @override
   String get savePoint => 'Guardar este ponto';
   @override
+  String version(String version) => 'Versão $version';
+  @override
   String get removeFavorite => 'Remover dos favoritos';
   @override
   String get useMyLocation => 'Usar a minha localização';

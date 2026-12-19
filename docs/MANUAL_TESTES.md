@@ -25,7 +25,7 @@ A demo não precisa de internet para as rotas, porque os dados são gerados na a
 2. Abrir o ficheiro descarregado: pela notificação, ou em *Ficheiros* → *Transferências*.
 3. Quando o Android pedir, autorizar a app usada para abrir o ficheiro (Chrome ou Ficheiros) a **instalar apps desconhecidas**.
 4. Se o **Play Protect** avisar que a app não é conhecida, tocar em *Mais detalhes* → **Instalar mesmo assim**. O aviso aparece porque a app não vem da Play Store.
-5. A app fica instalada como **Porto Rotas Demo**.
+5. O instalador mostra o nome com a versão (ex.: "Porto Rotas Demo 1.2.1"). No ecrã inicial, a app chama-se **Porto Rotas Demo**.
 
 ### Samsung (One UI 6 ou mais recente)
 - O **Bloqueador automático** impede a instalação de APK. Desligá-lo em *Definições → Segurança e privacidade → Bloqueador automático*; pode voltar a ser ligado depois de instalar.
@@ -132,6 +132,7 @@ No 1.º arranque, a app pede autorização para a localização.
 | 3 | Em **Opções**, mudar o **Idioma** para English, Français e Español | Toda a interface muda logo; cada idioma tem a sua bandeira |
 | 4 | Em **Opções**, mudar o **Tema** para escuro | A interface e o mapa ficam em modo escuro |
 | 5 | Fechar e voltar a abrir a app | As opções, o idioma e o tema mantêm-se |
+| 6 | Em **Opções**, tocar em **Versão …** (canto inferior esquerdo) | Mostra a versão instalada e abre esta página do GitHub no navegador |
 
 ### 4.4 Favoritos e partilha
 | # | Passos | Resultado esperado |

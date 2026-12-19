@@ -230,6 +230,8 @@ class SEn extends S {
   @override
   String get savePoint => 'Save this point';
   @override
+  String version(String version) => 'Version $version';
+  @override
   String get removeFavorite => 'Remove from favourites';
   @override
   String get useMyLocation => 'Use my location';

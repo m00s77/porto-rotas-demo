@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../config/app_config.dart';
 import '../../config/theme_controller.dart';
 import '../../models/preferences.dart';
 import '../../services/favorites_service.dart';
@@ -207,12 +209,15 @@ class _PreferencesBottomSheetState extends State<PreferencesBottomSheet> {
                 ],
               ),
             ),
-            // Guardar: alinhado à direita, sem ocupar a largura toda, afastado do fundo.
+            // Versão à esquerda; Guardar à direita, sem ocupar a largura toda.
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
+              padding: const EdgeInsets.fromLTRB(8, 16, 20, 20),
+              child: Row(children: [
+                const Expanded(
+                  child: Align(
+                      alignment: Alignment.centerLeft, child: _VersionLink()),
+                ),
+                FilledButton.icon(
                   onPressed: _modes.isEmpty ? null : _save,
                   icon: const Icon(Icons.check),
                   label: Text(s.save),
@@ -222,10 +227,30 @@ class _PreferencesBottomSheetState extends State<PreferencesBottomSheet> {
                         fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
-              ),
+              ]),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Versão 1.0.0", com ligação para a página do projeto.
+class _VersionLink extends StatelessWidget {
+  const _VersionLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      onPressed: () => launchUrl(Uri.parse(AppConfig.projectUrl),
+          mode: LaunchMode.externalApplication),
+      child: Text(
+        S.of(context).version(AppConfig.appVersion),
+        overflow: TextOverflow.ellipsis,
+        style:
+            const TextStyle(fontSize: 14, decoration: TextDecoration.underline),
       ),
     );
   }

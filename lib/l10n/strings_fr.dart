@@ -230,6 +230,8 @@ class SFr extends S {
   @override
   String get savePoint => 'Enregistrer ce point';
   @override
+  String version(String version) => 'Version $version';
+  @override
   String get removeFavorite => 'Retirer des favoris';
   @override
   String get useMyLocation => 'Utiliser ma position';
