@@ -23,30 +23,37 @@ void main() {
     fail('Não apareceu: $finder');
   }
 
+  /// Fica uns segundos no ecrã, a desenhar: tiles do mapa e capturas do CI.
+  Future<void> look(WidgetTester tester) async {
+    final end = DateTime.now().add(const Duration(seconds: 12));
+    while (DateTime.now().isBefore(end)) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+  }
+
   Future<void> choose(
       WidgetTester tester, int field, String query, String name) async {
     final box = find.byType(SearchField).at(field);
     await tester.enterText(
         find.descendant(of: box, matching: find.byType(TextField)), query);
-    final option = find.descendant(
-        of: box, matching: find.widgetWithText(ListTile, name));
+    final option =
+        find.descendant(of: box, matching: find.widgetWithText(ListTile, name));
     await waitFor(tester, option);
     await tester.tap(option.first);
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  testWidgets('pesquisar, ver rotas, abrir o detalhe e voltar',
-      (tester) async {
+  testWidgets('pesquisar, ver rotas, abrir o detalhe e voltar', (tester) async {
     await app.main();
     await waitFor(tester, find.byType(SearchField));
     await choose(tester, 0, 'trindade', 'Trindade');
     await choose(tester, 1, 'matosinhos sul', 'Matosinhos Sul');
     await waitFor(tester, find.byType(TripCard));
-    await tester.pump(const Duration(seconds: 3)); // tiles do mapa
+    await look(tester);
 
     await tester.tap(find.byType(TripCard).first);
     await waitFor(tester, find.byType(TripDetailTimeline));
-    await tester.pump(const Duration(seconds: 3));
+    await look(tester);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
     await waitFor(tester, find.byType(TripCard));

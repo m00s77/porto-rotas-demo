@@ -59,7 +59,7 @@ jobs:
       - name: Teste ponta a ponta
         run: |
           mkdir -p shots
-          ( i=0; while true; do xcrun simctl io "$UDID" screenshot "shots/$(printf %03d $i).png" >/dev/null 2>&1; i=$((i+1)); sleep 2; done ) &
+          ( i=0; while true; do xcrun simctl io "$UDID" screenshot --type=jpeg "shots/$(printf %03d $i).jpg" >/dev/null 2>&1; i=$((i+1)); sleep 2; done ) &
           SHOTS=$!
           flutter test integration_test/app_test.dart -d "$UDID"; CODE=$?
           kill $SHOTS || true
