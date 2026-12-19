@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'planner_screen.dart';
 
-/// Arranque: fundo preto com o logo (continua o splash nativo do Android) e um
+/// Arranque: fundo preto com o logo (continua o splash nativo) e um
 /// loading animado por baixo, enquanto se pede a permissão de localização.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -45,8 +45,10 @@ class _SplashScreenState extends State<SplashScreen> {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
-    if (permission == LocationPermission.deniedForever) {
-      await openAppSettings();
+    // No iOS não se abre as Definições sozinho: a app funciona sem localização.
+    if (permission == LocationPermission.deniedForever &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      await Geolocator.openAppSettings();
     }
   }
 

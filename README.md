@@ -81,15 +81,15 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 
 | Área | Tecnologia |
 |---|---|
-| Linguagem e framework | **Dart 3**, **Flutter** (Material 3), Android |
+| Linguagem e framework | **Dart 3**, **Flutter** (Material 3), Android e iOS |
 | Arquitetura | MVVM com **Provider** (`ChangeNotifier`), repositório por interface (`TripRepository`), `Result<T>` em vez de exceções entre camadas |
 | Mapa | **flutter_map** + **OpenStreetMap**, tiles guardados em disco (`flutter_cache_manager`) |
 | Localização | **geolocator**, **permission_handler** |
-| Notificações e alarmes | **flutter_local_notifications**, **timezone**, serviço em primeiro plano, alarmes exatos |
+| Notificações e alarmes | **flutter_local_notifications**, **timezone**, serviço em primeiro plano, alarmes exatos (Android), avisos agendados no sistema (iOS) |
 | Armazenamento local | **shared_preferences** (opções, favoritos, tema, idioma) |
 | Internacionalização | Classe `S` própria com 4 idiomas e escolha do idioma na app |
 | Partilha e ligações | **share_plus**, **url_launcher** |
-| Qualidade | `flutter_lints`, testes unitários e de widgets (`flutter_test`) |
+| Qualidade | `flutter_lints`, testes unitários e de widgets (`flutter_test`), teste ponta a ponta (`integration_test`) num simulador de iPhone com **GitHub Actions** |
 
 **Na versão real (não incluída aqui):**
 - um proxy *serverless* guarda as credenciais da API fora da app;
@@ -112,9 +112,35 @@ lib/
 ├── viewmodels/  PlannerViewModel, ReminderController, pesquisa
 └── widgets/     mapa, cartões de rota, linha temporal, opções, bandeiras
 test/            testes (modelos, regras, viewmodels, dados demo, widgets)
+integration_test/  teste ponta a ponta (telemóvel ou simulador)
+ios/ android/    projetos nativos
 ```
 
 A app só conhece a interface `TripRepository`. Para ligar a uma fonte real basta outra implementação (por exemplo um cliente HTTP), sem mexer nos ecrãs.
+
+### Diferenças no iOS
+
+| | Android | iOS |
+|---|---|---|
+| Lembrete | Notificação fixa com contagem decrescente, mantida por um serviço em primeiro plano | Aviso silencioso com a hora de partida (o iOS não permite contagem decrescente numa notificação normal) |
+| Alarme 5 min antes | Som de alarme, repetido até ser visto | Som de notificação, uma vez; respeita o modo silencioso e os modos de concentração |
+| Atrasos em tempo real | Seguidos com a app fechada | Seguidos só com a app aberta; o alarme já agendado toca na mesma |
+
+O iOS é compilado e testado num simulador em cada *commit* ([workflow](.github/workflows/ios.yml)). Ainda não foi testado num iPhone físico, e não há versão para instalar: isso exige uma conta Apple Developer.
+
+### Limites do mapa (OpenStreetMap)
+
+A demo usa os tiles públicos de `tile.openstreetmap.org`, um serviço gratuito mantido por voluntários e donativos. A [política de utilização](https://operations.osmfoundation.org/policies/tiles/) **não indica um número máximo de pedidos**: o serviço é prestado sem garantias e o acesso pode ser bloqueado sem aviso em caso de uso excessivo.
+
+| Regra da política | Na demo |
+|---|---|
+| Pedir só os tiles da zona que se está a ver | O mapa só carrega a área visível |
+| Não descarregar zonas em massa nem para uso offline | Não existe essa função |
+| Guardar os tiles em cache (validade indicada pelo servidor; na falta dela, pelo menos 7 dias) | Cache em disco, até 4000 tiles e 30 dias sem uso |
+| Identificar a app no *User-Agent* | `com.transports.route_planner.demo` |
+| Mostrar os créditos no mapa | "©" no canto, que expande para "© OpenStreetMap contributors" |
+
+Serve para uma demonstração com poucos utilizadores. Uma app publicada deve usar um fornecedor de tiles pago ou um servidor próprio.
 
 ## Modelo de negócio
 
@@ -134,6 +160,7 @@ A app só conhece a interface `TripRepository`. Para ligar a uma fonte real bast
   flutter run          # telemóvel ligado por USB ou emulador
   flutter test         # testes
   flutter build apk --release
+  flutter build ios --release   # só num Mac com Xcode
   ```
 
 Os passos completos, incluindo a instalação em Samsung e Pixel e os cenários de teste, estão no **[Manual de testes](docs/MANUAL_TESTES.md)**.
@@ -142,9 +169,9 @@ Os passos completos, incluindo a instalação em Samsung e Pixel e os cenários 
 
 - **Dados reais abertos:** ligar a feeds **GTFS / GTFS-Realtime** públicos e a um motor de rotas como o **OpenTripPlanner**, em vez da fonte fictícia.
 - **Percursos pelas ruas:** na demo o desenho do percurso é uma curva aproximada; com OSRM ou OpenTripPlanner seguiria as ruas.
-- **iOS:** a base é Flutter, mas faltam a configuração e os testes em iPhone (notificações, alarmes, localização).
-- **Mapa em produção:** os tiles públicos do OpenStreetMap têm limites de uso. Uma versão publicada deve usar um fornecedor de tiles próprio ou pago.
-- **Testes de integração e CI:** testes ponta a ponta (`integration_test`) e GitHub Actions a correr análise, testes e build em cada *commit*.
+- **iOS:** testar num iPhone físico, mostrar a contagem decrescente no ecrã bloqueado (*Live Activity*) e distribuir pelo TestFlight.
+- **Mapa em produção:** os tiles públicos do OpenStreetMap têm [limites de uso](#limites-do-mapa-openstreetmap). Uma versão publicada deve usar um fornecedor de tiles próprio ou pago.
+- **Testes de integração e CI:** o iOS já corre análise, testes, build e um teste ponta a ponta em cada *commit*. Falta o mesmo para Android e mais cenários.
 - **Acessibilidade:** rever etiquetas para leitores de ecrã, contraste e tamanhos de letra grandes.
 - **Internacionalização:** migrar os textos para ficheiros ARB (`flutter gen-l10n`), para facilitar tradutores externos.
 - **Monitorização:** relatórios de erros (Crashlytics ou Sentry) com respeito pela privacidade.

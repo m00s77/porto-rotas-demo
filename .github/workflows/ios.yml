@@ -1,0 +1,73 @@
+# Compila e testa a versão iOS num Mac do GitHub, em cada commit.
+name: iOS
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.3
+  BUNDLE_ID: com.transports.routePlanner.demo
+
+jobs:
+  # Análise, testes e build final sem assinatura.
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - &flutter
+        name: Instalar o Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build ios --release --no-codesign
+
+  # Teste ponta a ponta num simulador de iPhone.
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - *flutter
+      - run: flutter pub get
+      - name: Arrancar o simulador
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          print([d['udid'] for r in sorted(devices) if 'iOS' in r for d in devices[r] if d['name'].startswith('iPhone')][-1])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl location "$UDID" set 41.1527,-8.6093
+      - name: Instalar e autorizar a localização
+        run: |
+          flutter build ios --simulator --debug -t integration_test/app_test.dart
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          xcrun simctl privacy "$UDID" grant location "$BUNDLE_ID"
+      - name: Teste ponta a ponta
+        run: |
+          mkdir -p shots
+          ( i=0; while true; do xcrun simctl io "$UDID" screenshot "shots/$(printf %03d $i).png" >/dev/null 2>&1; i=$((i+1)); sleep 2; done ) &
+          SHOTS=$!
+          flutter test integration_test/app_test.dart -d "$UDID"; CODE=$?
+          kill $SHOTS || true
+          exit $CODE
+        shell: bash {0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-iphone
+          path: shots
+          if-no-files-found: ignore

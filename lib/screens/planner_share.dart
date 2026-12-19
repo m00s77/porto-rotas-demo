@@ -103,12 +103,22 @@ mixin _PlannerShare on State<PlannerScreen> {
     );
     if (choice == null || !mounted) return;
 
+    // O iPad (e o iOS 26) mostra a partilha num balão: precisa de uma origem.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null || !box.hasSize
+        ? null
+        : Rect.fromCenter(
+            center: box.localToGlobal(box.size.center(Offset.zero)),
+            width: 1,
+            height: 1);
+
     setState(() => _sharing = true);
     try {
       if (choice == 1) {
         await SharePlus.instance.share(ShareParams(
           text: share.destinationText(),
           subject: S.current.shareSubjectArrival(share.destName),
+          sharePositionOrigin: origin,
         ));
       } else {
         final image = await _captureMap(vm);
@@ -116,6 +126,7 @@ mixin _PlannerShare on State<PlannerScreen> {
           text: share.fullRouteText(),
           subject:
               S.current.shareSubjectRoute(share.originName, share.destName),
+          sharePositionOrigin: origin,
           files: image == null
               ? null
               : [

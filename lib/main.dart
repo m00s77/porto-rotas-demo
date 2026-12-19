@@ -16,6 +16,7 @@ import 'screens/splash_screen.dart';
 import 'services/clock_service.dart';
 import 'services/favorites_service.dart';
 import 'services/preferences_store.dart';
+import 'services/ios_reminder_notifier.dart';
 import 'services/reminder_notifier.dart';
 import 'viewmodels/reminder_controller.dart';
 import 'viewmodels/planner_viewmodel.dart';
@@ -26,8 +27,17 @@ Future<void> main() async {
   if (kReleaseMode) debugPrint = (String? message, {int? wrapWidth}) {};
   // Definições do utilizador (opções, favoritos, tema): lidas antes do 1.º ecrã.
   final store = await SharedPrefsStore.create();
+  // iPhone: o alarme fica agendado no sistema mesmo com a app fechada; tratar já
+  // o botão "Desligar lembrete" que a possa ter aberto.
+  ReminderNotifier? reminders;
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    final ios = IosReminderNotifier();
+    await ios.handleLaunch();
+    reminders = ios;
+  }
   // Demonstração: locais e rotas fictícios gerados na app (sem rede nem API).
-  runApp(PortoRotasApp(store: store, repository: DemoTripRepository()));
+  runApp(PortoRotasApp(
+      store: store, repository: DemoTripRepository(), reminders: reminders));
 }
 
 /// Raiz da app: monta as dependências (injeção via Provider) e o tema.

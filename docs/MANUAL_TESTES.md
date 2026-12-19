@@ -12,6 +12,7 @@ A demo não precisa de internet para as rotas, porque os dados são gerados na a
 |---|---|
 | Instalar o APK | Telemóvel **Android 7.0 ou superior** (64 ou 32 bits) |
 | Compilar o código | **Flutter 3.50+** (Dart 3), **Android SDK** (API 37) e **JDK 17**. Android Studio ou VS Code é opcional |
+| Compilar para iPhone | Um **Mac** com **Xcode** e Flutter 3.50+; iOS 15 ou superior |
 
 ---
 
@@ -55,6 +56,18 @@ flutter doctor          # confirmar que o Android SDK está pronto
 | Análise estática | `flutter analyze` |
 | APK final (todos os telemóveis) | `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk` |
 | APK por arquitetura (mais pequenos) | `flutter build apk --release --split-per-abi` |
+
+### iPhone (num Mac)
+
+| Objetivo | Comando |
+|---|---|
+| Correr no simulador | `open -a Simulator` e depois `flutter run` |
+| Teste ponta a ponta no simulador | `flutter test integration_test` |
+| Compilar sem assinatura | `flutter build ios --release --no-codesign` |
+
+Para instalar num iPhone, abrir `ios/Runner.xcworkspace` no Xcode, escolher a equipa em *Signing & Capabilities* (basta uma conta Apple gratuita; a app expira ao fim de 7 dias) e correr `flutter run --release`.
+
+### Notas
 
 - **Assinatura:** sem o ficheiro `android/key.properties`, a versão *release* é assinada com a chave de *debug* do computador. Serve para testar. Para publicar, criar uma chave própria e o `android/key.properties` (estão no `.gitignore`).
 - **Telemóvel por USB:** ativar as *Opções do programador* (tocar 7 vezes em *Número de compilação*) e depois a **Depuração USB**.
@@ -113,6 +126,8 @@ No 1.º arranque, a app pede autorização para a localização.
 | 3 | Esperar até 5 min antes da partida | Toca o alarme. Se não tocar, ver *Definições → Apps → Porto Rotas Demo → Alarmes e lembretes* |
 | 4 | Tocar em **Desligar lembrete** na notificação (ou no sino) | O lembrete desliga-se |
 
+**No iPhone** o comportamento é diferente: em vez da contagem decrescente aparece um aviso silencioso com a hora de partida, e o alarme toca uma vez, com o som de notificação. Não toca com o iPhone em silêncio. Fechar a app não cancela o alarme.
+
 ### 4.6 Testes automáticos
 ```bash
 flutter test
@@ -122,6 +137,7 @@ Os testes cobrem:
 - o filtro por transportes;
 - a hora de partida e a passagem da meia-noite;
 - o PlannerViewModel (pesquisa, respostas atrasadas, preferências);
+- o lembrete no iPhone (alarme agendado, botão "Desligar");
 - o lembrete (reagendar com atraso, desligar depois da partida);
 - os idiomas e o idioma do sistema;
 - os dados de demonstração;
