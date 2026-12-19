@@ -98,7 +98,7 @@ A versão real usa a API de um parceiro de dados de transportes, com autorizaç�
 | Armazenamento local | **shared_preferences** (opções, favoritos, tema, idioma) |
 | Internacionalização | Classe `S` própria com 4 idiomas e escolha do idioma na app |
 | Partilha e ligações | **share_plus**, **url_launcher** |
-| Qualidade | `flutter_lints`, 55 testes unitários e de widgets (`flutter_test`), teste ponta a ponta (`integration_test`) num simulador de iPhone com **GitHub Actions** |
+| Qualidade | `flutter_lints`, 57 testes unitários e de widgets (`flutter_test`), teste ponta a ponta (`integration_test`) num simulador de iPhone com **GitHub Actions** |
 
 **Na versão real (não incluída aqui):**
 - um proxy *serverless* guarda as credenciais da API fora da app;

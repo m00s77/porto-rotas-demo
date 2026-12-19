@@ -23,11 +23,16 @@ class PlaceSearchController extends ChangeNotifier {
   /// (ex.: a resposta de "ovi" chegar depois da de "ovide").
   int _seq = 0;
 
+  /// Muda sempre que se escreve na caixa ou o texto dela é substituído.
+  int get revision => _revision;
+  int _revision = 0;
+
   PlaceSearchController(this._repo,
       {this.debounce = const Duration(milliseconds: 150)});
 
   void onChanged(String query) {
     _debounce?.cancel();
+    _revision++;
     point = null; // o texto deixou de ser o do ponto
     final seq = ++_seq;
     final q = query.trim();
@@ -51,6 +56,7 @@ class PlaceSearchController extends ChangeNotifier {
   /// Define o texto mostrado (local escolhido, ponto no mapa…) e fecha a pesquisa.
   void setText(String value, {Place? point}) {
     cancel();
+    _revision++;
     this.point = point;
     text.text = value;
     _set(const [], searching: false);

@@ -163,6 +163,8 @@ class PlannerViewModel extends ChangeNotifier {
     if (locating) return;
     locating = true;
     notifyListeners();
+    // Se entretanto se escrever ou escolher outra origem, essa é que fica.
+    var revision = originSearch.revision;
     try {
       switch (await _location.ensurePermission()) {
         case LocationStatus.serviceOff:
@@ -176,8 +178,14 @@ class PlannerViewModel extends ChangeNotifier {
       }
       // Posição em cache primeiro (rápida), depois a posição atual.
       final last = await _location.lastKnown();
-      if (last != null) _setOrigin(last);
-      _setOrigin(await _location.current());
+      if (originSearch.revision != revision) return;
+      if (last != null) {
+        _setOrigin(last);
+        revision = originSearch.revision;
+      }
+      final current = await _location.current();
+      if (originSearch.revision != revision) return;
+      _setOrigin(current);
     } catch (e) {
       debugPrint('Location Error: $e');
       if (origin == null) {

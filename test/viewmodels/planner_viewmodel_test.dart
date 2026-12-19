@@ -144,6 +144,29 @@ void main() {
         vm.originSearch.point!.name, isNot(PlannerViewModel.myLocationLabel));
   });
 
+  test('a localização não apaga a origem escrita ou escolhida entretanto',
+      () async {
+    var locating = vm.useMyLocation();
+    vm.originSearch.text.text = 'trin';
+    vm.originSearch.onChanged('trin');
+    await locating;
+    expect(vm.originSearch.text.text, 'trin');
+    expect(vm.origin, isNull);
+
+    locating = vm.useMyLocation();
+    await vm.selectPlace(place('Trindade', 41.152, -8.609), true);
+    await locating;
+    expect(vm.originSearch.text.text, 'Trindade');
+    expect(vm.origin!.latitude, 41.152);
+  });
+
+  test('cancelar a pesquisa não impede a localização de chegar', () async {
+    final locating = vm.useMyLocation();
+    vm.originSearch.cancel();
+    await locating;
+    expect(vm.originSearch.text.text, PlannerViewModel.myLocationLabel);
+  });
+
   test('sem permissão de localização mostra aviso', () async {
     vm = make(location: FakeLocation(status: LocationStatus.denied));
     await vm.useMyLocation();
