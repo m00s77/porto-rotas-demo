@@ -151,7 +151,7 @@ A demo usa os tiles públicos de `tile.openstreetmap.org`, um serviço gratuito 
 | Não descarregar zonas em massa nem para uso offline | Não existe essa função |
 | Guardar os tiles em cache (validade indicada pelo servidor; na falta dela, pelo menos 7 dias) | Cache em disco, até 4000 tiles e 30 dias sem uso |
 | Identificar a app no *User-Agent* | `com.transports.route_planner.demo` |
-| Mostrar os créditos no mapa | "©" no canto, que expande para os créditos do OpenStreetMap |
+| Mostrar os créditos no mapa | "©" no canto, que expande para "© OpenStreetMap contributors" |
 
 Serve para uma demonstração com poucos utilizadores. Uma app publicada deve usar um fornecedor de tiles pago ou um servidor próprio.
 
@@ -194,5 +194,5 @@ Os passos completos, incluindo a instalação em Samsung e Pixel e os cenários 
 
 ## Licença e créditos
 
-- Mapa: © [OpenStreetMap](https://www.openstreetmap.org/copyright), dados sob licença ODbL.
+- Mapa: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Código para fins de portfólio. Os dados de demonstração são fictícios.
